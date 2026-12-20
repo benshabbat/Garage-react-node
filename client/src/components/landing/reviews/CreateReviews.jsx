@@ -1,65 +1,58 @@
-import { useRef } from "react";
 import { OpenModal } from "../../index";
-import { useReviewsState as useReviewsContext } from "./hooks/useReviewsState";
 import StarRating from "./starRating/StarRating";
+import { useReviewForm, REVIEW_MAX_LENGTH } from "./hooks/useReviewForm";
 
 const CreateReviews = () => {
-  const { handleAddReview, isOpenAddReview, useAddReview } = useReviewsContext();
-  const { addReview, setStars, nameRef, descRef, submitError } = useAddReview();
-  const numRef = useRef();
-  const maxLength = 80;
+  const {
+    isOpen,
+    close,
+    username,
+    stars,
+    setStars,
+    description,
+    handleDescriptionChange,
+    remaining,
+    addReview,
+    submitError,
+    isSubmitting,
+  } = useReviewForm();
 
   return (
     <OpenModal
       comp={
-        <form className="form">
-          <button type="button" onClick={handleAddReview} className="form-close">
+        <form className="form" onSubmit={addReview}>
+          <button type="button" onClick={close} className="form-close" aria-label="Close form">
             X
           </button>
           <h1>Garage review</h1>
+          {username && <p>Posting as {username}</p>}
           <label className="form-label">
-            <StarRating onRatingChange={(value) => setStars(value)} />
-          </label>
-          <label className="form-label">
-            <span>Name</span>
-            <input
-              autoFocus
-              ref={nameRef}
-              type="text"
-              title="Name"
-              placeholder="type your name.."
-              maxLength={50}
-            />
+            <StarRating defaultRating={stars} onRatingChange={setStars} />
           </label>
           <label className="form-label">
             <span>Description </span>
             <textarea
-              ref={descRef}
-              maxLength={maxLength}
+              autoFocus
+              value={description}
+              onChange={handleDescriptionChange}
+              maxLength={REVIEW_MAX_LENGTH}
               title="Description"
               rows={8}
-              placeholder={`Write your review (max ${maxLength} chars)`}
-              onChange={() =>
-                (numRef.current.textContent = maxLength - descRef.current.value.length)
-              }
+              placeholder={`Write your review (max ${REVIEW_MAX_LENGTH} chars)`}
             />
-            <output
-              className="num"
-              ref={numRef}
-              aria-live="polite"
-              aria-label="Characters remaining"
-            >
-              {maxLength}
+            <output className="num" aria-live="polite" aria-label="Characters remaining">
+              {remaining}
             </output>
           </label>
           {submitError && <p className="error">{submitError}</p>}
-          <button className="form-btn" onClick={addReview}>
-            Add Reviews
+          <button className="form-btn" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Sending..." : "Add Review"}
           </button>
         </form>
       }
-      isOpen={isOpenAddReview}
-      onClose={handleAddReview}
+      isOpen={isOpen}
+      onClose={close}
+      dialogTitle="Garage review"
     />
   );
 };

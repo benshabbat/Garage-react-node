@@ -11,7 +11,7 @@ const TopServices = () => {
       <div className="services-list">
         {topServices.map((service) => (
           <div key={service._id} className="service-item">
-            <div className="service-name">{service.name}</div>
+            <div className="service-name">{service.title}</div>
             <div className="service-details">
               <span className="service-price">₪{service.price}</span>
             </div>

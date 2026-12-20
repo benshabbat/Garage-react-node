@@ -1,3 +1,7 @@
+/** The server's error message (axios), falling back to the error's own message. */
+export const extractErrorMessage = (err) =>
+  err?.response?.data?.message ?? err?.message ?? String(err);
+
 /**
  * Shared prefix for every table action handler:
  * prevents default, reads the button's name + value,
@@ -9,9 +13,6 @@
  * @param {Function} setSelected - State setter for the selected entity
  * @returns {string} The button's name attribute
  */
-export const extractErrorMessage = (err) =>
-  err?.response?.data?.message ?? err?.message ?? String(err);
-
 export const resolveActionTarget = (e, items, setSelected) => {
   e.preventDefault();
   const { name, value } = e.target;
@@ -19,6 +20,12 @@ export const resolveActionTarget = (e, items, setSelected) => {
   return name;
 };
 
+/**
+ * Builds a table action handler: selects the clicked row's item, then calls the toggle
+ * mapped to the button's name (or `defaultKey` when the name is not in the map).
+ * @param {Object<string, string>} actionMap - button name → toggle key
+ * @param {string} [defaultKey]
+ */
 export const createActionHandler = (actionMap, defaultKey) => (e, items, setSelected, toggles) => {
   const name = resolveActionTarget(e, items, setSelected);
   const fn = actionMap[name] ? toggles[actionMap[name]] : toggles[defaultKey];

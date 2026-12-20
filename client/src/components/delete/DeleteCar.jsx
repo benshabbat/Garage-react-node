@@ -1,18 +1,18 @@
-import DeleteModal from "./DeleteModal";
-import { useCarsUIStore } from "../../stores/uiStores";
-import { useCarHandlers } from "../../pages/cars/hooks/useCarHandlers";
+import Delete from "./Delete";
+import { useDeleteCar } from "../../pages/cars/hooks/useDeleteCar";
 
-const DeleteCar = () => (
-  <DeleteModal
-    useStore={useCarsUIStore}
-    selectedKey="selectedCar"
-    isOpenKey="deleteCarOpen"
-    toggleKey="toggleDeleteCar"
-    useHandlers={useCarHandlers}
-    handlerKey="useDeleteCar"
-    displayField="numberPlate"
-    nameData="deleteCar"
-  />
-);
+const DeleteCar = () => {
+  const { car, isOpen, toggle, onDelete } = useDeleteCar();
+
+  return (
+    <Delete
+      deleteData={car?.numberPlate}
+      handle={toggle}
+      nameData="deleteCar"
+      isOpen={isOpen}
+      handleDelete={onDelete}
+    />
+  );
+};
 
 export default DeleteCar;

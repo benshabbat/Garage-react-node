@@ -1,5 +1,22 @@
 import { Children, cloneElement, useState, useMemo } from "react";
 
+/** The sortable value of the cell whose data-label matches `key` (data-sort wins over text). */
+const cellValue = (row, key) => {
+  const cell = Children.toArray(row.props.children).find((c) => c.props?.["data-label"] === key);
+  return cell?.props["data-sort"] ?? cell?.props.children;
+};
+
+const isNumeric = (v) => v !== "" && v !== null && v !== undefined && !isNaN(Number(v));
+
+/** Numbers compare numerically, everything else as text; empty values sort last. */
+const compareValues = (a, b) => {
+  const aEmpty = a === null || a === undefined || a === "";
+  const bEmpty = b === null || b === undefined || b === "";
+  if (aEmpty || bEmpty) return aEmpty - bEmpty;
+  if (isNumeric(a) && isNumeric(b)) return Number(a) - Number(b);
+  return String(a).localeCompare(String(b));
+};
+
 export function useTableWithSort(trTh, trTd) {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "ascending" });
 
@@ -12,33 +29,23 @@ export function useTableWithSort(trTh, trTd) {
 
   const sortedData = useMemo(() => {
     if (!sortConfig.key || !trTd) return trTd;
-
-    return [...trTd].sort((a, b) => {
-      const aValue = a.props.children.find((child) => child.props["data-label"] === sortConfig.key)
-        ?.props.children;
-      const bValue = b.props.children.find((child) => child.props["data-label"] === sortConfig.key)
-        ?.props.children;
-
-      const aDate = Date.parse(aValue);
-      const bDate = Date.parse(bValue);
-      const aNum = isNaN(aDate) ? aValue : aDate;
-      const bNum = isNaN(bDate) ? bValue : bDate;
-
-      if (aNum < bNum) return sortConfig.direction === "ascending" ? -1 : 1;
-      if (aNum > bNum) return sortConfig.direction === "ascending" ? 1 : -1;
-      return 0;
-    });
+    const sign = sortConfig.direction === "ascending" ? 1 : -1;
+    return [...trTd].sort(
+      (a, b) => sign * compareValues(cellValue(a, sortConfig.key), cellValue(b, sortConfig.key))
+    );
   }, [sortConfig, trTd]);
 
-  const columnCount = trTh?.props?.children?.length || 1;
+  const headerCells = Children.toArray(trTh?.props?.children);
 
-  const headers = Children.map(trTh?.props?.children, (child) =>
-    cloneElement(child, {
-      onClick: () => handleSort(child.props.children),
+  const headers = headerCells.map((child) => {
+    const key = child.props.children;
+    return cloneElement(child, {
+      onClick: () => handleSort(key),
       style: { cursor: "pointer" },
-      className: sortConfig.key === child.props.children ? `sorted-${sortConfig.direction}` : "",
-    })
-  );
+      className: sortConfig.key === key ? `sorted-${sortConfig.direction}` : "",
+      "aria-sort": sortConfig.key === key ? sortConfig.direction : undefined,
+    });
+  });
 
-  return { sortedData, headers, columnCount };
+  return { sortedData, headers, columnCount: headerCells.length || 1 };
 }

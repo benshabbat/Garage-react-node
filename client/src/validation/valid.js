@@ -1,4 +1,3 @@
-import validUserIsExist from "./validUserIsExist.js";
 export { makeRegexValidator } from "./validationUtils.js";
 import validPhone from "./validPhone.js";
 import validCar from "./validCar.js";
@@ -44,4 +43,4 @@ const VALIDATORS = {
 // Unknown field types (username, title, km…) have no regex — treat as valid
 const valid = (data, type) => VALIDATORS[type]?.(data) ?? true;
 
-export { valid, validCar, validPhone, validPass, validEmail, validUserIsExist, inputType };
+export { valid, validCar, validPhone, validPass, validEmail, inputType };

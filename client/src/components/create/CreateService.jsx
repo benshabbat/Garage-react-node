@@ -1,18 +1,14 @@
 import { ModalForm } from "..";
-import { useCarsUIStore } from "../../stores/uiStores";
-import { useCarHandlers } from "../../pages/cars/hooks/useCarHandlers";
+import { useCreateServiceForm } from "../../pages/cars/hooks/useCreateServiceForm";
 import { serviceStatusOptions } from "../../utils/serviceConstants";
 
 const CreateService = () => {
-  const createServiceOpen = useCarsUIStore((s) => s.createServiceOpen);
-  const toggleCreateService = useCarsUIStore((s) => s.toggleCreateService);
-  const { useCreateService } = useCarHandlers();
-  const { onSubmit, setFormData, formData } = useCreateService();
+  const { isOpen, toggle, onSubmit, formData, setFormData } = useCreateServiceForm();
 
   return (
     <ModalForm
-      isOpen={createServiceOpen}
-      onClose={toggleCreateService}
+      isOpen={isOpen}
+      onClose={toggle}
       onSubmit={onSubmit}
       setFormData={setFormData}
       formData={formData}

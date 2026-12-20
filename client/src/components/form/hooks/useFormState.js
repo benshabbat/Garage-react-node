@@ -1,15 +1,10 @@
 import { useState } from "react";
+import { makeChangeHandler } from "../../../utils/formUtils";
 
 export function useFormState(setData, onSubmit) {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value, checked, type } = e.target;
-    setData((prevState) => ({
-      ...prevState,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
+  const handleChange = makeChangeHandler(setData);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();

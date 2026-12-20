@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../../stores/authStore";
+import { makeChangeHandler } from "../../../utils/formUtils";
 
 export function useSignupForm() {
   const [formData, setFormData] = useState({
@@ -14,12 +16,14 @@ export function useSignupForm() {
   const isError = useAuthStore((s) => s.isError);
   const message = useAuthStore((s) => s.message);
   const reset = useAuthStore((s) => s.reset);
+  const navigate = useNavigate();
+  const updateField = makeChangeHandler(setFormData);
 
   // Reset auth flags on unmount so re-visiting doesn't show stale success screen
   useEffect(() => () => reset(), [reset]);
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    updateField(e);
     if (isError) reset();
   };
 
@@ -28,5 +32,7 @@ export function useSignupForm() {
     await signup(formData);
   };
 
-  return { formData, isLoading, isSuccess, isError, message, handleChange, handleSubmit };
+  const goHome = () => navigate("/");
+
+  return { formData, isLoading, isSuccess, isError, message, handleChange, handleSubmit, goHome };
 }

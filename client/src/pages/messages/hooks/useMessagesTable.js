@@ -2,39 +2,36 @@ import { useEffect } from "react";
 import { useUserStore } from "../../../stores/userStore";
 import { useAdminStore } from "../../../stores/adminStore";
 import { useMessagesUIStore } from "../../../stores/uiStores";
-import useFilteredData from "../../../hooks/useFilteredData";
-import { messageFilterFn } from "../utils/messageValidation";
-import { handleMessageAction as handleMessageActionUtil } from "../utils/messageHandlerUtils";
-import { exportToCsv } from "../../../utils/exportCsv";
+import { useTableData } from "../../../hooks/useTableData";
+import { messageFilterFn, messageToCsvRow } from "../utils/messageValidation";
+import { handleMessageAction } from "../utils/messageHandlerUtils";
 
 export function useMessagesTable() {
   const messages = useUserStore((s) => s.messages);
   const user = useUserStore((s) => s.user);
   const getMessagesByIdUser = useUserStore((s) => s.getMessagesByIdUser);
   const getUsers = useAdminStore((s) => s.getUsers);
-  const { createMsgOpen, deleteMsgOpen, toggleCreateMsg, setSelectedMsg, toggleDeleteMsg } =
-    useMessagesUIStore();
+  const toggleCreateMsg = useMessagesUIStore((s) => s.toggleCreateMsg);
+  const toggleDeleteMsg = useMessagesUIStore((s) => s.toggleDeleteMsg);
+  const setSelectedMsg = useMessagesUIStore((s) => s.setSelectedMsg);
 
-  const { displayData: displayMessages, handleSearch } = useFilteredData(messages, messageFilterFn);
+  const {
+    displayData: displayMessages,
+    handleSearch,
+    handleExport,
+  } = useTableData(messages, messageFilterFn, { toCsvRow: messageToCsvRow, csvName: "messages" });
+
+  const userId = user?._id;
+  const isAdmin = Boolean(user?.isAdmin);
 
   useEffect(() => {
-    if (user) getMessagesByIdUser(user?._id);
-    if (user?.isAdmin) getUsers();
-  }, [user, createMsgOpen, deleteMsgOpen, getMessagesByIdUser, getUsers]);
+    if (userId) getMessagesByIdUser(userId);
+    // The recipient list is only needed (and only allowed) for admins
+    if (isAdmin) getUsers();
+  }, [userId, isAdmin, getMessagesByIdUser, getUsers]);
 
-  const handleMsgAction = (e) => {
-    handleMessageActionUtil(e, messages, setSelectedMsg, { toggleCreateMsg, toggleDeleteMsg });
-  };
+  const handleMsgAction = (e) =>
+    handleMessageAction(e, messages, setSelectedMsg, { toggleCreateMsg, toggleDeleteMsg });
 
-  const handleExport = () => {
-    const rows = displayMessages?.map((m) => ({
-      from: m.from?.username || "",
-      to: m.to?.username || "",
-      title: m.title,
-      description: m.description,
-    }));
-    exportToCsv(rows, "messages");
-  };
-
-  return { displayMessages, handleSearch, handleMsgAction, toggleCreateMsg, user, handleExport };
+  return { displayMessages, handleSearch, handleMsgAction, toggleCreateMsg, isAdmin, handleExport };
 }

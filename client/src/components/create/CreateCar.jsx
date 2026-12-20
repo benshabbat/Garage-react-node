@@ -1,24 +1,23 @@
 import { ModalForm } from "..";
-import { useUsersUIStore } from "../../stores/uiStores";
-import { useUserHandlers } from "../../pages/users/hooks/useUserHandlers";
+import { useCreateCarForm } from "../../pages/users/hooks/useCreateCarForm";
+
+const CAR_INPUTS = [
+  { name: "numberPlate", type: "text" },
+  { name: "km", type: "number", min: 0 },
+  { name: "brand", type: "text" },
+];
 
 const CreateCar = () => {
-  const createCarOpen = useUsersUIStore((s) => s.createCarOpen);
-  const toggleCreateCar = useUsersUIStore((s) => s.toggleCreateCar);
-  const { onSubmitCreateCar, setCarFormData } = useUserHandlers();
+  const { isOpen, toggle, onSubmit, setFormData } = useCreateCarForm();
 
   return (
     <ModalForm
-      isOpen={createCarOpen}
-      onClose={toggleCreateCar}
-      onSubmit={onSubmitCreateCar}
-      setFormData={setCarFormData}
+      isOpen={isOpen}
+      onClose={toggle}
+      onSubmit={onSubmit}
+      setFormData={setFormData}
       title="Create Car"
-      inputs={[
-        { name: "numberPlate", type: "text" },
-        { name: "km", type: "number", min: 0 },
-        { name: "brand", type: "text" },
-      ]}
+      inputs={CAR_INPUTS}
     />
   );
 };

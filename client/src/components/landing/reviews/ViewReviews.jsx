@@ -1,15 +1,15 @@
 import SwiperReviews from "./SwiperReviews";
 import AddReview from "./AddReview";
 import Submitted from "../../Submitted";
-import { useReviewsState as useReviewsContext } from "./hooks/useReviewsState";
+import { useThanksBanner } from "./hooks/useThanksBanner";
 
 export default function ViewReviews() {
-  const { isSubmittedTemp, setIsSubmittedTemp } = useReviewsContext();
+  const { showThanks, setShowThanks } = useThanksBanner();
 
-  if (isSubmittedTemp) {
+  if (showThanks) {
     return (
       <Submitted
-        setIsSubmitted={setIsSubmittedTemp}
+        setIsSubmitted={setShowThanks}
         review={true}
         name={"review"}
         text={"Thank you for your review!"}

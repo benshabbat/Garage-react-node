@@ -10,9 +10,8 @@ export const getVisibleCards = (children, currentIndex, numCardsPreview, totalCa
   if (!Array.isArray(children)) {
     return children;
   }
-  const startIndex = currentIndex;
-  const endIndex = Math.min(startIndex + numCardsPreview, totalCards);
-  return children.slice(startIndex, endIndex);
+  const endIndex = Math.min(currentIndex + numCardsPreview, totalCards);
+  return children.slice(currentIndex, endIndex);
 };
 
 /**
@@ -21,6 +20,5 @@ export const getVisibleCards = (children, currentIndex, numCardsPreview, totalCa
  * @param {number} numCardsPreview - Number of cards per page
  * @returns {number} Number of pages
  */
-export const calculateNumberOfPages = (totalCards, numCardsPreview) => {
-  return Math.ceil(totalCards / numCardsPreview);
-};
+export const calculateNumberOfPages = (totalCards, numCardsPreview) =>
+  numCardsPreview ? Math.ceil(totalCards / numCardsPreview) : 0;

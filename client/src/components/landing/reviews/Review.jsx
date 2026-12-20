@@ -1,17 +1,17 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 import PropTypes from "prop-types";
 import StarRating from "./starRating/StarRating";
 import { getMomentFromUpdatedAt } from "../../../utils/dateUtils";
+import { useExpandableText } from "./hooks/useExpandableText";
 
 const MAX_CHARS = 100;
 
 const Review = memo(({ customer }) => {
   const { theTimeAgo, theDate } = getMomentFromUpdatedAt(customer.updatedAt);
-  const [expanded, setExpanded] = useState(false);
-
-  const isLong = customer.description.length > MAX_CHARS;
-  const displayText =
-    isLong && !expanded ? customer.description.slice(0, MAX_CHARS) + "…" : customer.description;
+  const { isLong, expanded, toggleExpanded, displayText } = useExpandableText(
+    customer.description,
+    MAX_CHARS
+  );
 
   return (
     <div className="review-card">
@@ -31,11 +31,7 @@ const Review = memo(({ customer }) => {
       <p className="review-description">
         {displayText}
         {isLong && (
-          <button
-            className="review-see-more"
-            onClick={() => setExpanded((e) => !e)}
-            aria-expanded={expanded}
-          >
+          <button className="review-see-more" onClick={toggleExpanded} aria-expanded={expanded}>
             {expanded ? " see less" : " see more"}
           </button>
         )}

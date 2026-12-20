@@ -1,12 +1,11 @@
 import { ModalForm } from "../index";
 import { useServicesUIStore } from "../../stores/uiStores";
-import { useServiceHandlers } from "../../pages/servicesAdmin/hooks/useServiceHandlers";
+import { useEditServiceForm } from "../../pages/servicesAdmin/hooks/useEditServiceForm";
 
 const EditPaidService = () => {
   const editPaidOpen = useServicesUIStore((s) => s.editPaidOpen);
   const toggleEditPaid = useServicesUIStore((s) => s.toggleEditPaid);
-  const { useEditService } = useServiceHandlers();
-  const { onSubmit, formData, setFormData } = useEditService(toggleEditPaid);
+  const { onSubmit, formData, setFormData } = useEditServiceForm(toggleEditPaid);
 
   return (
     <ModalForm

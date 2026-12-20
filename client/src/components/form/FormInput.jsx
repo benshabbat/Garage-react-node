@@ -1,7 +1,6 @@
-import { useState, useRef, useCallback } from "react";
 import PropTypes from "prop-types";
-import { valid, inputType } from "../../validation/valid";
 import FormToggle from "./FormToggle";
+import { useFormInputValidation } from "./hooks/useFormInputValidation";
 
 export default function FormInput({
   input,
@@ -12,32 +11,14 @@ export default function FormInput({
   isSubmitted, // Track if the form was submitted
   validateOnBlur = false, // New prop to enable validation on blur
 }) {
-  const [isBlur, setIsBlur] = useState(false);
-  const inputRef = useRef();
-
-  const showError =
-    ((validateOnBlur && isBlur) || isSubmitted) && // Show error based on blur or submission
-    (input.isError ||
-      (input.isExist && !input.isError) ||
-      !valid(inputRef?.current?.value, input.name));
-  let errorMessage = null;
-  if (showError && !inputRef?.current?.value) {
-    const fieldName = input.name.replace(/([A-Z])/g, " $1").trim();
-    errorMessage = `${fieldName} is required`;
-  } else if (showError) {
-    errorMessage = inputType(input).errorMessage;
-  }
-
-  const handleBlur = useCallback(() => {
-    if (validateOnBlur) {
-      setIsBlur(true);
-    }
-  }, [validateOnBlur]);
+  const { inputRef, showError, errorMessage, handleBlur, title } = useFormInputValidation(input, {
+    isSubmitted,
+    validateOnBlur,
+  });
 
   if (input.type === "checkbox") {
     return <FormToggle input={input} handleChange={handleChange} />;
   }
-  if (input.isExist) errorMessage = input.errorExist;
 
   return (
     <label className={classNameLabel}>
@@ -61,7 +42,7 @@ export default function FormInput({
         ref={inputRef}
         autoFocus={index === 0 && isFocus}
         placeholder={input.placeholder || input.name}
-        title={inputType(input).title}
+        title={title}
         onChange={handleChange}
         onBlur={handleBlur}
         aria-invalid={showError}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { makeChangeHandler } from "../../../utils/formUtils";
 
 const INITIAL_FORM = {
   user: "",
@@ -17,43 +18,34 @@ const INITIAL_FORM = {
  */
 export const useAppointmentForm = (users) => {
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const updateField = makeChangeHandler(setFormData);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    const selectedUser = name === "user" && value && users?.find((u) => u._id === value);
 
     // Auto-fill details when a linked user is selected
-    if (name === "user" && value) {
-      const selectedUser = users.find((u) => u._id === value);
-      if (selectedUser) {
-        setFormData((prev) => ({
-          ...prev,
-          user: value,
-          clientName: selectedUser.username || prev.clientName,
-          email: selectedUser.email || prev.email,
-          phone: selectedUser.phone || prev.phone,
-        }));
-        return;
-      }
+    if (selectedUser) {
+      setFormData((prev) => ({
+        ...prev,
+        user: value,
+        clientName: selectedUser.username || prev.clientName,
+        email: selectedUser.email || prev.email,
+        phone: selectedUser.phone || prev.phone,
+      }));
+      return;
     }
 
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    updateField(e);
   };
 
   const resetForm = () => setFormData(INITIAL_FORM);
 
+  // Only include the user field if a user is selected
   const prepareSubmitData = () => {
-    const appointmentData = { ...formData };
-    // Only include user field if a user is selected
-    if (!appointmentData.user) {
-      delete appointmentData.user;
-    }
-    return appointmentData;
+    const { user, ...rest } = formData;
+    return user ? { ...rest, user } : rest;
   };
 
-  return {
-    formData,
-    handleChange,
-    resetForm,
-    prepareSubmitData,
-  };
+  return { formData, handleChange, resetForm, prepareSubmitData };
 };

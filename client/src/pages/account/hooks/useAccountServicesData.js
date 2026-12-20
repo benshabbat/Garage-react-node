@@ -1,7 +1,7 @@
 import { useAccountUIStore } from "../../../stores/uiStores";
 import { useUserStore } from "../../../stores/userStore";
 import useFilteredData from "../../../hooks/useFilteredData";
-import { serviceFilterFn } from "../utils/accountValidation";
+import { serviceFilterFn } from "../../../utils/filterUtils";
 
 export function useAccountServicesData() {
   const selectedCar = useAccountUIStore((s) => s.selectedCar);

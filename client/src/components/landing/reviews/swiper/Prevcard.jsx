@@ -1,7 +1,7 @@
-import { useReviewsState as useReviewsContext } from "../hooks/useReviewsState";
+import { useReviewsCarousel } from "../hooks/useReviewsCarousel";
 
 export default function PrevCard() {
-  const { prevCard } = useReviewsContext();
+  const { prevCard } = useReviewsCarousel();
   return (
     <button onClick={prevCard} className="nav-button prev-button" aria-label="Previous review">
       ❮

@@ -6,6 +6,11 @@ import { create } from "zustand";
 
 const makeToggle = (set, key) => () => set((s) => ({ [key]: !s[key] }));
 const makeSetter = (set, key) => (val) => set({ [key]: val });
+// closeModals("editOpen", "manageOpen") — closes the given flags without toggling
+const makeCloser =
+  (set) =>
+  (...keys) =>
+    set(Object.fromEntries(keys.map((k) => [k, false])));
 
 // ─── Users page ────────────────────────────────────────────────────────────
 export const useUsersUIStore = create((set) => ({
@@ -21,6 +26,7 @@ export const useUsersUIStore = create((set) => ({
   toggleCreateCar: makeToggle(set, "createCarOpen"),
   toggleEditUser: makeToggle(set, "editUserOpen"),
   toggleDeleteUser: makeToggle(set, "deleteUserOpen"),
+  closeModals: makeCloser(set),
 }));
 
 // ─── Cars page ─────────────────────────────────────────────────────────────
@@ -35,6 +41,7 @@ export const useCarsUIStore = create((set) => ({
   toggleDeleteCar: makeToggle(set, "deleteCarOpen"),
   toggleEditCar: makeToggle(set, "editCarOpen"),
   toggleCreateService: makeToggle(set, "createServiceOpen"),
+  closeModals: makeCloser(set),
 }));
 
 // ─── Services Admin page ────────────────────────────────────────────────────
@@ -45,10 +52,13 @@ export const useServicesUIStore = create((set) => ({
   editStatusOpen: false,
   editServiceOpen: false,
   editPaidOpen: false,
+  deleteServiceOpen: false,
   toggleManageService: makeToggle(set, "manageServiceOpen"),
   toggleEditStatus: makeToggle(set, "editStatusOpen"),
   toggleEditService: makeToggle(set, "editServiceOpen"),
   toggleEditPaid: makeToggle(set, "editPaidOpen"),
+  toggleDeleteService: makeToggle(set, "deleteServiceOpen"),
+  closeModals: makeCloser(set),
 }));
 
 // ─── Messages page ──────────────────────────────────────────────────────────
@@ -59,6 +69,7 @@ export const useMessagesUIStore = create((set) => ({
   deleteMsgOpen: false,
   toggleCreateMsg: makeToggle(set, "createMsgOpen"),
   toggleDeleteMsg: makeToggle(set, "deleteMsgOpen"),
+  closeModals: makeCloser(set),
 }));
 
 // ─── Account page ───────────────────────────────────────────────────────────
@@ -84,4 +95,13 @@ export const useHeaderUIStore = create((set) => ({
 export const useReviewsUIStore = create((set) => ({
   addReviewOpen: false,
   toggleAddReview: makeToggle(set, "addReviewOpen"),
+  // "Thank you" banner shown after a review is submitted
+  showThanks: false,
+  setShowThanks: makeSetter(set, "showThanks"),
+  // First visible card in the reviews carousel
+  carouselIndex: 0,
+  setCarouselIndex: (updater) =>
+    set((s) => ({
+      carouselIndex: typeof updater === "function" ? updater(s.carouselIndex) : updater,
+    })),
 }));

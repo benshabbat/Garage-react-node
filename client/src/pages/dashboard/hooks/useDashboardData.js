@@ -1,5 +1,16 @@
 import { useEffect } from "react";
 import { useDashboardStore } from "../../../stores/dashboardStore";
+import { exportToCsv } from "../../../utils/exportCsv";
+
+const OVERVIEW_METRICS = [
+  ["Total Users", "totalUsers"],
+  ["Total Cars", "totalCars"],
+  ["Total Services", "totalServices"],
+  ["Total Appointments", "totalAppointments"],
+  ["Total Messages", "totalMessages"],
+  ["Total Reviews", "totalReviews"],
+  ["Average Rating", "averageRating"],
+];
 
 export function useDashboardData() {
   const stats = useDashboardStore((s) => s.stats);
@@ -12,5 +23,11 @@ export function useDashboardData() {
     getDashboardStats();
   }, [getDashboardStats]);
 
-  return { stats, isLoading, isError, message };
+  const handleExport = () =>
+    exportToCsv(
+      OVERVIEW_METRICS.map(([metric, key]) => ({ metric, value: stats?.overview?.[key] })),
+      "dashboard-stats"
+    );
+
+  return { stats, isLoading, isError, message, handleExport };
 }

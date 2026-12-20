@@ -1,11 +1,12 @@
-import { useReviewsState as useReviewsContext } from "./hooks/useReviewsState";
+import { useAddReviewButton } from "./hooks/useAddReviewButton";
 
 export default function AddReview() {
-  const { handleAddReview } = useReviewsContext();
+  const { onClick, label } = useAddReviewButton();
+
   return (
     <div className="button-container">
-      <button className="btn-add-review" onClick={handleAddReview}>
-        Share Your Experience
+      <button className="btn-add-review" onClick={onClick}>
+        {label}
       </button>
     </div>
   );

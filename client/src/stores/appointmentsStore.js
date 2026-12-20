@@ -1,55 +1,34 @@
 import { create } from "zustand";
-import axios from "../axiosConfig.js";
-import { API_URL_APPOINTMENTS } from "../api/apiEndpoints.js";
-import { setErr } from "./storeUtils.js";
+import { appointmentApi } from "../api/services/appointmentApi.js";
+import { createLoader } from "./storeUtils.js";
+
+const INITIAL_STATE = { appointments: [], isLoading: false, isError: false, message: "" };
+
+const replaceById = (list, item) => list.map((a) => (a._id === item._id ? item : a));
 
 export const useAppointmentsStore = create((set) => ({
-  appointments: [],
-  isLoading: false,
-  isError: false,
-  message: "",
+  ...INITIAL_STATE,
 
-  fetchAppointments: async () => {
-    set({ isLoading: true });
-    try {
-      const { data: payload } = await axios.get(API_URL_APPOINTMENTS);
-      const appointments = Array.isArray(payload) ? payload : payload.data;
-      set({ appointments, isLoading: false });
-    } catch (err) {
-      setErr(set, err);
-    }
-  },
+  fetchAppointments: createLoader(set)(appointmentApi.getAll, "appointments"),
 
+  // Mutations throw on failure so the caller can report the error without
+  // switching the whole list into its error state.
   createAppointment: async (appointmentData) => {
-    set({ isLoading: true });
-    try {
-      const { data } = await axios.post(API_URL_APPOINTMENTS, appointmentData);
-      set((s) => ({ appointments: [...s.appointments, data], isLoading: false }));
-      return data;
-    } catch (err) {
-      setErr(set, err);
-    }
+    const data = await appointmentApi.create(appointmentData);
+    set((s) => ({ appointments: [...s.appointments, data] }));
+    return data;
   },
 
-  updateAppointment: async ({ id, data: update }) => {
-    try {
-      const { data } = await axios.put(`${API_URL_APPOINTMENTS}/${id}`, update);
-      set((s) => ({
-        appointments: s.appointments.map((a) => (a._id === data._id ? data : a)),
-      }));
-    } catch (err) {
-      setErr(set, err);
-    }
+  updateAppointmentStatus: async (id, status) => {
+    const data = await appointmentApi.updateStatus(id, status);
+    set((s) => ({ appointments: replaceById(s.appointments, data) }));
+    return data;
   },
 
   deleteAppointment: async (id) => {
-    try {
-      await axios.delete(`${API_URL_APPOINTMENTS}/${id}`);
-      set((s) => ({ appointments: s.appointments.filter((a) => a._id !== id) }));
-    } catch (err) {
-      setErr(set, err);
-    }
+    await appointmentApi.delete(id);
+    set((s) => ({ appointments: s.appointments.filter((a) => a._id !== id) }));
   },
 
-  resetAppointments: () => set({ appointments: [], isLoading: false, isError: false, message: "" }),
+  resetAppointments: () => set(INITIAL_STATE),
 }));

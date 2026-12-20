@@ -27,30 +27,33 @@ const CONTACT_FIELDS = [
 /**
  * AppointmentForm handles the booking form for new appointments
  */
-const AppointmentForm = ({ formData, users, handleChange, handleSubmit, isLoading }) => {
+const AppointmentForm = ({ formData, users, minDate, handleChange, handleSubmit, isLoading }) => {
   return (
     <section className="appointment-form-section">
       <h2>📝 Book New Appointment</h2>
       <form className="appointment-form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="user">👤 Link to Existing User (Optional)</label>
-          <select
-            id="user"
-            name="user"
-            value={formData.user}
-            onChange={handleChange}
-            className="user-select"
-          >
-            <option value="">-- Select a user (optional) --</option>
-            {users &&
-              users.map((user) => (
+        {users?.length > 0 && (
+          <div className="form-group">
+            <label htmlFor="user">👤 Link to Existing User (Optional)</label>
+            <select
+              id="user"
+              name="user"
+              value={formData.user}
+              onChange={handleChange}
+              className="user-select"
+            >
+              <option value="">-- Select a user (optional) --</option>
+              {users.map((user) => (
                 <option key={user._id} value={user._id}>
                   {user.username} - {user.email}
                 </option>
               ))}
-          </select>
-          <small className="form-hint">💡 Select an existing user to auto-fill their details</small>
-        </div>
+            </select>
+            <small className="form-hint">
+              💡 Select an existing user to auto-fill their details
+            </small>
+          </div>
+        )}
 
         {CONTACT_FIELDS.map(({ id, name, type, label, placeholder }) => (
           <div key={id} className="form-group">
@@ -77,7 +80,7 @@ const AppointmentForm = ({ formData, users, handleChange, handleSubmit, isLoadin
               value={formData.date}
               onChange={handleChange}
               required
-              min={new Date().toISOString().split("T")[0]}
+              min={minDate}
             />
           </div>
 
@@ -125,6 +128,7 @@ AppointmentForm.propTypes = {
     notes: PropTypes.string.isRequired,
   }).isRequired,
   users: PropTypes.array,
+  minDate: PropTypes.string,
   handleChange: PropTypes.func.isRequired,
   handleSubmit: PropTypes.func.isRequired,
   isLoading: PropTypes.bool,

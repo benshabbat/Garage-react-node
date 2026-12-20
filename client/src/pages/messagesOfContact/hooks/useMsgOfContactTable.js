@@ -1,37 +1,36 @@
 import { useEffect } from "react";
 import { useAdminStore } from "../../../stores/adminStore";
-import useFilteredData from "../../../hooks/useFilteredData";
-import { contactFilterFn } from "../utils/contactValidation";
-import { handleContactAction as handleContactActionUtil } from "../utils/contactHandlerUtils";
-import { exportToCsv } from "../../../utils/exportCsv";
+import { deleteContact } from "../../../api/services/contactApi";
+import { useTableData } from "../../../hooks/useTableData";
+import { useToastAction } from "../../../hooks/useToastAction";
+import { contactFilterFn, contactToCsvRow } from "../utils/contactValidation";
 
 export function useMsgOfContactTable() {
   const messagesContact = useAdminStore((s) => s.messagesContact);
-  const storeGetMessagesContact = useAdminStore((s) => s.getMessagesContact);
+  const getMessagesContact = useAdminStore((s) => s.getMessagesContact);
+  const run = useToastAction();
 
-  const { displayData: displayContacts, handleSearch } = useFilteredData(
-    messagesContact,
-    contactFilterFn
-  );
+  const {
+    displayData: displayContacts,
+    handleSearch,
+    handleExport,
+  } = useTableData(messagesContact, contactFilterFn, {
+    toCsvRow: contactToCsvRow,
+    csvName: "contacts",
+  });
 
   useEffect(() => {
-    storeGetMessagesContact();
-  }, [storeGetMessagesContact]);
+    getMessagesContact();
+  }, [getMessagesContact]);
 
-  const handleContact = async (e) => {
-    await handleContactActionUtil(e);
-    storeGetMessagesContact();
-  };
-
-  const handleExport = () => {
-    const rows = displayContacts?.map((c) => ({
-      firstName: c.firstName,
-      lastName: c.lastName,
-      email: c.email,
-      phone: c.phone,
-      message: c.message,
-    }));
-    exportToCsv(rows, "contacts");
+  const handleContact = (e) => {
+    e.preventDefault();
+    const { value: id } = e.currentTarget;
+    if (!window.confirm("Delete this message? This action cannot be undone.")) return;
+    run(() => deleteContact(id), {
+      success: "Message deleted ✓",
+      onSuccess: getMessagesContact,
+    });
   };
 
   return { displayContacts, handleSearch, handleContact, handleExport };

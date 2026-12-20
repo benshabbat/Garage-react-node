@@ -35,23 +35,3 @@ export function truncate(text, max) {
   if (!text) return "";
   return text.length > max ? text.substring(0, max) + "..." : text;
 }
-
-/**
- * Format car license plate number
- * @param {string} car - Car license plate number
- * @returns {string} Formatted license plate
- */
-export function formatCarPlate(car) {
-  if (!car || typeof car !== "string") return car;
-
-  // Format 8 digit plate: XXX-XX-XXX
-  if (car.length === 8) {
-    return car.slice(0, 3) + "-" + car.slice(3, 5) + "-" + car.slice(5);
-  }
-  // Format 7 digit plate: XX-XXX-XX
-  else if (car.length === 7) {
-    return car.slice(0, 2) + "-" + car.slice(2, 5) + "-" + car.slice(5);
-  }
-
-  return car;
-}

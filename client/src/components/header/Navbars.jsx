@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { NavAdmin, NavUser, NavLanding, Login } from "../index";
-import { useHeaderUIStore } from "../../stores/uiStores";
-import { useHeaderHandlers } from "./hooks/useHeaderHandlers";
+import { useHeaderNav } from "./hooks/useHeaderNav";
 import { useAuthStore } from "../../stores/authStore";
 import { useUserStore } from "../../stores/userStore";
 import Logo from "../../images/logo.jpg";
@@ -18,8 +17,7 @@ function Nav() {
 }
 
 export default function Navbars() {
-  const isNavOpen = useHeaderUIStore((s) => s.isNavOpen);
-  const { handleOutsideClick } = useHeaderHandlers();
+  const { isNavOpen, toggleNav } = useHeaderNav();
   return (
     <>
       <div className="main-header">
@@ -31,7 +29,7 @@ export default function Navbars() {
 
         <button
           className="mobile-nav-toggle"
-          onClick={handleOutsideClick}
+          onClick={toggleNav}
           aria-label="toggle navigation"
           aria-expanded={isNavOpen}
           aria-controls="main-navbar"

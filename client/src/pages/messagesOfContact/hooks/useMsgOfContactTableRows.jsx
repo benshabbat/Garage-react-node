@@ -6,7 +6,7 @@ export function useMsgOfContactTableRows() {
 
   const trTh = (
     <tr>
-      <th></th>
+      <th>Actions</th>
       <th>First Name</th>
       <th>Last Name</th>
       <th>Email</th>
@@ -20,7 +20,7 @@ export function useMsgOfContactTableRows() {
     const { theDate } = getMomentFromUpdatedAt(message.updatedAt);
     return (
       <tr key={message._id}>
-        <td>
+        <td data-label="Actions">
           <button value={message._id} name="deleteContact" onClick={handleContact}>
             Delete
           </button>
@@ -30,7 +30,9 @@ export function useMsgOfContactTableRows() {
         <td data-label="Email">{message.email}</td>
         <td data-label="Phone">{message.phone}</td>
         <td data-label="Message">{message.message}</td>
-        <td data-label="Date">{theDate}</td>
+        <td data-label="Date" data-sort={message.updatedAt}>
+          {theDate}
+        </td>
       </tr>
     );
   });

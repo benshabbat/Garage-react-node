@@ -1,15 +1,5 @@
-/**
- * Service filter function for search
- * @param {Object} item - Service object
- * @param {string} value - Search value
- * @returns {boolean} - True if matches
- */
-export const serviceFilterFn = (item, value) =>
-  item.car?.numberPlate?.includes(value) ||
-  item.title?.includes(value) ||
-  item.description?.includes(value) ||
-  item.price?.toString().includes(value) ||
-  item.paid?.toString().includes(value) ||
-  item.status?.includes(value);
-
+export { serviceFilterFn } from "../../../utils/filterUtils";
 export { serviceStatusOptions } from "../../../utils/serviceConstants";
+
+/** Fields the service edit forms are allowed to send. */
+export const SERVICE_EDIT_FIELDS = ["title", "description", "price", "paid", "status"];

@@ -4,11 +4,11 @@ import NewContact from "../../components/landing/contact/NewContact.jsx";
 
 const PageLanding = () => {
   return (
-    <main id="main-content" className="main">
+    <div className="main">
       <About />
       <NewContact />
       <Reviews />
-    </main>
+    </div>
   );
 };
 

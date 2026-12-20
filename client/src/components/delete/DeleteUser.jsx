@@ -1,18 +1,18 @@
-import DeleteModal from "./DeleteModal";
-import { useUsersUIStore } from "../../stores/uiStores";
-import { useUserHandlers } from "../../pages/users/hooks/useUserHandlers";
+import Delete from "./Delete";
+import { useDeleteUser } from "../../pages/users/hooks/useDeleteUser";
 
-const DeleteUser = () => (
-  <DeleteModal
-    useStore={useUsersUIStore}
-    selectedKey="selectedUser"
-    isOpenKey="deleteUserOpen"
-    toggleKey="toggleDeleteUser"
-    useHandlers={useUserHandlers}
-    handlerKey="useDeleteUser"
-    displayField="username"
-    nameData="deleteUser"
-  />
-);
+const DeleteUser = () => {
+  const { user, isOpen, toggle, onDelete } = useDeleteUser();
+
+  return (
+    <Delete
+      deleteData={user?.username}
+      handle={toggle}
+      nameData="deleteUser"
+      isOpen={isOpen}
+      handleDelete={onDelete}
+    />
+  );
+};
 
 export default DeleteUser;

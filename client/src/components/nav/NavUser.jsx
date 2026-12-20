@@ -1,6 +1,6 @@
 import NavLink from "./NavLink";
 import { MyAccount } from "../index";
-import { useHeaderHandlers } from "../header/hooks/useHeaderHandlers";
+import { useHeaderNav } from "../header/hooks/useHeaderNav";
 
 const NAV_LINKS = [
   { to: "/myCars", label: "MyCars" },
@@ -9,12 +9,12 @@ const NAV_LINKS = [
 ];
 
 const NavUser = () => {
-  const { handleOutsideClick } = useHeaderHandlers();
+  const { closeNav } = useHeaderNav();
 
   return (
     <>
       {NAV_LINKS.map((link) => (
-        <NavLink key={link.to} to={link.to} onClick={handleOutsideClick}>
+        <NavLink key={link.to} to={link.to} onClick={closeNav}>
           {link.label}
         </NavLink>
       ))}

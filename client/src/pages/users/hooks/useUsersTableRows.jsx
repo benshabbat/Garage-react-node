@@ -1,4 +1,12 @@
 import { useUsersTableData } from "./useUsersTableData";
+import { USER_TABLE_COLUMNS as COLUMNS } from "../utils/userValidation";
+
+const ariaSort = (sortConfig, key) =>
+  sortConfig.key === key
+    ? sortConfig.direction === "asc"
+      ? "ascending"
+      : "descending"
+    : undefined;
 
 export function useUsersTableRows() {
   const {
@@ -6,21 +14,21 @@ export function useUsersTableRows() {
     handleSearch,
     handleUser,
     handleSortHeader,
+    sortConfig,
     toggleCreateUser,
     handleExport,
   } = useUsersTableData();
-
-  const COLUMNS = [
-    { key: "username", label: "User Name" },
-    { key: "email", label: "Email" },
-    { key: "phone", label: "Phone Number" },
-  ];
 
   const trTh = (
     <tr>
       <th>Actions</th>
       {COLUMNS.map(({ key, label }) => (
-        <th key={key} onClick={() => handleSortHeader(key)}>
+        <th
+          key={key}
+          onClick={() => handleSortHeader(key)}
+          style={{ cursor: "pointer" }}
+          aria-sort={ariaSort(sortConfig, key)}
+        >
           {label}
         </th>
       ))}
@@ -34,9 +42,11 @@ export function useUsersTableRows() {
           Manage
         </button>
       </td>
-      <td data-label="User Name">{user?.username}</td>
-      <td data-label="Email">{user?.email}</td>
-      <td data-label="Phone Number">{user?.phone}</td>
+      {COLUMNS.map(({ key, label }) => (
+        <td key={key} data-label={label}>
+          {user?.[key]}
+        </td>
+      ))}
     </tr>
   ));
 

@@ -18,3 +18,11 @@ export const messageFilterFn = (item, value) =>
  */
 export const usersToOptions = (users) =>
   users?.length > 0 ? users.map((u) => ({ value: u._id, label: u.username })) : undefined;
+
+/** Row shape for the messages CSV export. */
+export const messageToCsvRow = (m) => ({
+  from: m.from?.username || "",
+  to: m.to?.username || "",
+  title: m.title,
+  description: m.description,
+});

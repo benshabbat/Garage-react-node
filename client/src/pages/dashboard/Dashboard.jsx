@@ -7,11 +7,10 @@ import {
   RecentMessages,
   MonthlyTrends,
 } from "../../components/dashboard";
-import { exportToCsv } from "../../utils/exportCsv";
 import "./Dashboard.css";
 
 const Dashboard = () => {
-  const { stats, isLoading, isError, message } = useDashboardData();
+  const { stats, isLoading, isError, message, handleExport } = useDashboardData();
 
   if (isLoading) {
     return <div className="dashboard-loading">⏳ Loading dashboard…</div>;
@@ -26,22 +25,6 @@ const Dashboard = () => {
   }
 
   if (!stats?.overview) return null;
-
-  const handleExport = () => {
-    const o = stats.overview;
-    exportToCsv(
-      [
-        { metric: "Total Users", value: o.totalUsers },
-        { metric: "Total Cars", value: o.totalCars },
-        { metric: "Total Services", value: o.totalServices },
-        { metric: "Total Appointments", value: o.totalAppointments },
-        { metric: "Total Messages", value: o.totalMessages },
-        { metric: "Total Reviews", value: o.totalReviews },
-        { metric: "Average Rating", value: o.averageRating },
-      ],
-      "dashboard-stats"
-    );
-  };
 
   return (
     <div className="dashboard-container">

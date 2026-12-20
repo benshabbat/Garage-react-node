@@ -1,28 +1,29 @@
 import { Form, OpenModal } from "..";
-import { useHeaderUIStore } from "../../stores/uiStores";
-import { useHeaderHandlers } from "../header/hooks/useHeaderHandlers";
-import { useAuthStore } from "../../stores/authStore";
+import { useLoginForm } from "../header/hooks/useLoginForm";
+
+const LOGIN_INPUTS = [
+  { name: "username", type: "text" },
+  { name: "password", type: "password" },
+];
+
 const Login = () => {
-  const isOpenLogin = useHeaderUIStore((s) => s.loginOpen);
-  const isLoading = useAuthStore((s) => s.isLoading);
-  const { loginForm, handleLogin } = useHeaderHandlers();
-  const { setFormData, onSubmit } = loginForm;
+  const { isOpen, close, isLoading, setFormData, onSubmit } = useLoginForm();
+
   return (
     <OpenModal
       comp={
         <Form
           setData={setFormData}
           title="Login"
-          inputs={[
-            { name: "username", type: "text" },
-            { name: "password", type: "password" },
-          ]}
-          handleClick={handleLogin}
+          inputs={LOGIN_INPUTS}
+          handleClick={close}
           onSubmit={onSubmit}
           isLoading={isLoading}
         />
       }
-      isOpen={isOpenLogin}
+      isOpen={isOpen}
+      onClose={close}
+      dialogTitle="Login"
     />
   );
 };
