@@ -50,7 +50,7 @@ const register = async (req) => {
   if (emailExists) throw createError(400, "Email already in use");
   if (phoneExists) throw createError(400, "Phone number already in use");
 
-  const newNumberPlate = templatePhone(phone);
+  const formattedPhone = templatePhone(phone);
 
   // Hash password
   const salt = await bcrypt.genSalt(10);
@@ -60,7 +60,7 @@ const register = async (req) => {
   const newUser = await User.create({
     username,
     email,
-    phone: newNumberPlate,
+    phone: formattedPhone,
     password: hashedPassword,
   });
 

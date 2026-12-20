@@ -12,25 +12,20 @@ import {
 import { verifyAdmin, verifyUser } from "../utils/verifyToken.js";
 import { auditAdmin } from "../middleware/audit.js";
 
+// Auth middleware is attached per route: a router-level `router.use(verifyAdmin)`
+// would also run for (and reject) the user routes registered after it.
 const router = express.Router();
 
 // Admin routes
-const adminRouter = express.Router();
-adminRouter.use(verifyAdmin);
-adminRouter.get("/populate", getCarsByType);
-adminRouter.get("/", getCars);
-adminRouter.post("/:userId", auditAdmin("CREATE_CAR", "Car"), createCar);
-adminRouter.put("/:id", auditAdmin("UPDATE_CAR", "Car"), updateCar);
-adminRouter.delete("/:id/:userId", auditAdmin("DELETE_CAR", "Car"), deleteCar);
+router.get("/populate", verifyAdmin, getCarsByType);
+router.get("/", verifyAdmin, getCars);
+router.post("/:userId", verifyAdmin, auditAdmin("CREATE_CAR", "Car"), createCar);
+router.put("/:id", verifyAdmin, auditAdmin("UPDATE_CAR", "Car"), updateCar);
+router.delete("/:id/:userId", verifyAdmin, auditAdmin("DELETE_CAR", "Car"), deleteCar);
 
-// User routes
-const userRouter = express.Router();
-userRouter.use(verifyUser);
-userRouter.get("/service", getCarsWithService);
-userRouter.get("/user/:user", getCarsByOwner);
-userRouter.get("/:id", getCar);
-
-router.use(adminRouter);
-router.use(userRouter);
+// User routes — verifyUser compares the route's user id with the logged-in user
+router.get("/service", verifyUser, getCarsWithService);
+router.get("/user/:user", verifyUser, getCarsByOwner);
+router.get("/:id", verifyUser, getCar);
 
 export default router;

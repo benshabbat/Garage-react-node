@@ -8,6 +8,7 @@ import app from "../app.js";
 import User from "../models/User.js";
 import Appointment from "../models/Appointment.js";
 import Review from "../models/Review.js";
+import Car from "../models/Car.js";
 
 // ─── Test DB lifecycle ────────────────────────────────────────────────────────
 
@@ -28,6 +29,7 @@ beforeEach(async () => {
   await User.deleteMany({});
   await Appointment.deleteMany({});
   await Review.deleteMany({});
+  await Car.deleteMany({});
 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -196,5 +198,81 @@ describe("GET /api/dashboard/stats", () => {
     const res = await request(app).get("/api/dashboard/stats");
 
     expect(res.status).toBe(401);
+  });
+});
+
+// ─── Regular-user routes (must not be blocked by admin-only middleware) ─────────
+
+describe("regular-user routes", () => {
+  const makeCar = (owner, numberPlate = "123-45-678") =>
+    Car.create({ owner: owner._id, numberPlate, km: 1000, brand: "Mazda" });
+
+  it("user can read their own profile but not another user's", async () => {
+    const user = await makeUser({ username: "owner1" });
+    const other = await makeUser({ username: "other1" });
+
+    const own = await request(app).get(`/api/users/${user._id}`).set("Cookie", authCookie(user));
+    const foreign = await request(app)
+      .get(`/api/users/${other._id}`)
+      .set("Cookie", authCookie(user));
+
+    expect(own.status).toBe(200);
+    expect(own.body.username).toBe("owner1");
+    expect(own.body).not.toHaveProperty("password");
+    expect(foreign.status).toBe(403);
+  });
+
+  it("user can list their own cars and messages", async () => {
+    const user = await makeUser({ username: "owner2" });
+    await makeCar(user);
+
+    const cars = await request(app)
+      .get(`/api/cars/user/${user._id}`)
+      .set("Cookie", authCookie(user));
+    const messages = await request(app)
+      .get(`/api/messages/user/${user._id}`)
+      .set("Cookie", authCookie(user));
+
+    expect(cars.status).toBe(200);
+    expect(cars.body.total).toBe(1);
+    expect(messages.status).toBe(200);
+  });
+
+  it("user can read services of their own car only", async () => {
+    const user = await makeUser({ username: "owner3" });
+    const other = await makeUser({ username: "other3" });
+    const ownCar = await makeCar(user, "111-11-111");
+    const foreignCar = await makeCar(other, "222-22-222");
+
+    const own = await request(app)
+      .get(`/api/services/car/${ownCar._id}`)
+      .set("Cookie", authCookie(user));
+    const foreign = await request(app)
+      .get(`/api/services/car/${foreignCar._id}`)
+      .set("Cookie", authCookie(user));
+
+    expect(own.status).toBe(200);
+    expect(foreign.status).toBe(403);
+  });
+
+  it("regular user still cannot reach admin list endpoints", async () => {
+    const user = await makeUser({ username: "owner4" });
+
+    const res = await request(app).get("/api/cars").set("Cookie", authCookie(user));
+
+    expect(res.status).toBe(403);
+  });
+
+  it("admin car list does not leak owner password hashes", async () => {
+    const admin = await makeUser({ username: "admin4", isAdmin: true });
+    await makeCar(admin, "333-33-333");
+
+    const res = await request(app)
+      .get("/api/cars/populate?populate=owner")
+      .set("Cookie", authCookie(admin));
+
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].owner.username).toBe("admin4");
+    expect(res.body.data[0].owner).not.toHaveProperty("password");
   });
 });

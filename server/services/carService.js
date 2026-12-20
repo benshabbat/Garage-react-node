@@ -3,15 +3,13 @@ import User from "../models/User.js";
 import Service from "../models/Service.js";
 import { templateCar } from "../utils/templates.js";
 import { createError } from "../utils/error.js";
-import {
-  getPaginationParams,
-  pickAllowed,
-  getPaginatedWithPopulate,
-} from "../utils/queryHelpers.js";
+import { paginate, pickAllowed, getPaginatedWithPopulate } from "../utils/queryHelpers.js";
 
 const ALLOWED_CAR_POPULATE_FIELDS = ["services", "owner"];
 const ALLOWED_CAR_UPDATE_FIELDS = ["numberPlate", "km", "brand"];
 const ALLOWED_CAR_CREATE_FIELDS = ["numberPlate", "km", "brand"];
+// Never send the owner's password hash to the client
+const OWNER_POPULATE = { path: "owner", select: "-password" };
 
 const createCar = async (req) => {
   const userId = req.params.userId;
@@ -66,45 +64,17 @@ const getCar = async (req) => {
   return car;
 };
 
-const getCars = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [cars, total] = await Promise.all([
-    Car.find()
-      .populate("owner")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Car.countDocuments(),
-  ]);
-  return { data: cars, total, page, limit };
-};
+const getCars = async (req) => paginate(Car, req, { populate: OWNER_POPULATE });
 
 const getCarsByType = async (req) =>
-  getPaginatedWithPopulate(Car, req, ALLOWED_CAR_POPULATE_FIELDS);
+  getPaginatedWithPopulate(Car, req, ALLOWED_CAR_POPULATE_FIELDS, {
+    populateSelect: req.query.populate === "owner" ? "-password" : "",
+  });
 
-const getCarsWithService = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [cars, total] = await Promise.all([
-    Car.find()
-      .populate("services")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Car.countDocuments(),
-  ]);
-  return { data: cars, total, page, limit };
-};
+const getCarsWithService = async (req) => paginate(Car, req, { populate: "services" });
 
-const getCarsByOwner = async (req) => {
-  const filter = { owner: req.params.user };
-  const { limit, page } = getPaginationParams(req);
-  const [cars, total] = await Promise.all([
-    Car.find(filter)
-      .populate("services")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Car.countDocuments(filter),
-  ]);
-  return { data: cars, total, page, limit };
-};
+const getCarsByOwner = async (req) =>
+  paginate(Car, req, { filter: { owner: req.params.user }, populate: "services" });
 
 const carService = {
   createCar,

@@ -22,32 +22,32 @@ const router = express.Router();
 // Public routes
 router.post("/", validateAppointmentCreation, createAppointment);
 
-// Admin routes
-const adminRouter = express.Router();
-adminRouter.use(verifyAdmin);
-adminRouter.get("/", getAppointments);
-adminRouter.get("/status", getAppointmentsByStatus);
-adminRouter.get("/date-range", getAppointmentsByDateRange);
-adminRouter.put(
+// Admin routes — auth middleware is attached per route (see routes/cars.js)
+router.get("/", verifyAdmin, getAppointments);
+router.get("/status", verifyAdmin, getAppointmentsByStatus);
+router.get("/date-range", verifyAdmin, getAppointmentsByDateRange);
+router.put(
   "/:id",
+  verifyAdmin,
   validateAppointmentUpdate,
   auditAdmin("UPDATE_APPOINTMENT", "Appointment"),
   updateAppointment
 );
-adminRouter.patch(
+router.patch(
   "/:id/status",
+  verifyAdmin,
   validateStatusUpdate,
   auditAdmin("UPDATE_APPOINTMENT_STATUS", "Appointment"),
   updateAppointmentStatus
 );
-adminRouter.delete("/:id", auditAdmin("DELETE_APPOINTMENT", "Appointment"), deleteAppointment);
+router.delete(
+  "/:id",
+  verifyAdmin,
+  auditAdmin("DELETE_APPOINTMENT", "Appointment"),
+  deleteAppointment
+);
 
 // User routes
-const userRouter = express.Router();
-userRouter.use(verifyUser);
-userRouter.get("/:id", getAppointment);
-
-router.use(adminRouter);
-router.use(userRouter);
+router.get("/:id", verifyUser, getAppointment);
 
 export default router;

@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { createError } from "../utils/error.js";
 
 let client = null;
 if (process.env.ANTHROPIC_API_KEY) {
@@ -19,16 +20,16 @@ const SYSTEM_PROMPT = `אתה הסוכן החכם של Garage770 – מוסך ש
 export const chat = async (req, res, next) => {
   try {
     if (!client) {
-      return res.status(503).json({ error: "AI agent is not configured on this server" });
+      return next(createError(503, "AI agent is not configured on this server"));
     }
 
     const { message, history } = req.body;
 
     if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({ error: "Message is required" });
+      return next(createError(400, "Message is required"));
     }
     if (message.length > 2000) {
-      return res.status(400).json({ error: "Message must be under 2000 characters" });
+      return next(createError(400, "Message must be under 2000 characters"));
     }
 
     const rawHistory = Array.isArray(history) ? history : [];

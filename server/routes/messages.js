@@ -11,30 +11,21 @@ import {
 } from "../controllers/message.js";
 import { verifyAdmin, verifyToken, verifyUser } from "../utils/verifyToken.js";
 
+// Auth middleware is attached per route (see routes/cars.js).
 const router = express.Router();
 
 // Admin routes
-const adminRouter = express.Router();
-adminRouter.use(verifyAdmin);
-adminRouter.get("/", getMessages);
-adminRouter.get("/populate", getMessagesByType);
+router.get("/", verifyAdmin, getMessages);
+router.get("/populate", verifyAdmin, getMessagesByType);
 
-// User routes — verifyUser checks req.user.id === req.params.id (user ID routes only)
-const userRouter = express.Router();
-userRouter.use(verifyUser);
-userRouter.get("/user/:id", getMessageByUser);
+// User routes — verifyUser checks req.user.id === req.params.id
+router.get("/user/:id", verifyUser, getMessageByUser);
 
 // Auth routes — verifyToken only; ownership is enforced inside the service
-const authRouter = express.Router();
-authRouter.use(verifyToken);
-authRouter.post("/to/:to", createMessageToAdmin);
-authRouter.put("/:id", updateMessage);
-authRouter.delete("/:id", deleteMessage);
-authRouter.get("/:id", getMessage);
-authRouter.post("/:to", createMessage);
-
-router.use(adminRouter);
-router.use(userRouter);
-router.use(authRouter);
+router.post("/to/:to", verifyToken, createMessageToAdmin);
+router.put("/:id", verifyToken, updateMessage);
+router.delete("/:id", verifyToken, deleteMessage);
+router.get("/:id", verifyToken, getMessage);
+router.post("/:to", verifyToken, createMessage);
 
 export default router;

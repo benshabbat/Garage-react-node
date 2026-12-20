@@ -1,7 +1,7 @@
 import Appointment from "../models/Appointment.js";
 import { templatePhone } from "../utils/templates.js";
 import { createError } from "../utils/error.js";
-import { pickAllowed, getPaginationParams } from "../utils/queryHelpers.js";
+import { pickAllowed, paginate } from "../utils/queryHelpers.js";
 import { sendAppointmentConfirmation, sendStatusUpdate } from "./emailService.js";
 
 const ALLOWED_APPOINTMENT_CREATE_FIELDS = [
@@ -35,24 +35,13 @@ const createAppointment = async (req) => {
   return savedAppointment;
 };
 
-const getAppointments = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [appointments, total] = await Promise.all([
-    Appointment.find()
-      .populate("user", "username email phone")
-      .sort({ date: -1, createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Appointment.countDocuments(),
-  ]);
-  return { data: appointments, total, page, limit };
-};
+const USER_POPULATE = { path: "user", select: "username email phone" };
+
+const getAppointments = async (req) =>
+  paginate(Appointment, req, { populate: USER_POPULATE, sort: { date: -1, createdAt: -1 } });
 
 const getAppointment = async (req) => {
-  const appointment = await Appointment.findById(req.params.id).populate(
-    "user",
-    "username email phone"
-  );
+  const appointment = await Appointment.findById(req.params.id).populate(USER_POPULATE);
   if (!appointment) throw createError(404, "Appointment not found");
   return appointment;
 };
@@ -65,7 +54,7 @@ const updateAppointment = async (req) => {
     req.params.id,
     { $set: updateData },
     { new: true }
-  ).populate("user", "username email phone");
+  ).populate(USER_POPULATE);
   if (!updatedAppointment) throw createError(404, "Appointment not found");
   return updatedAppointment;
 };
@@ -76,7 +65,7 @@ const updateAppointmentStatus = async (req) => {
     req.params.id,
     { $set: { status } },
     { new: true }
-  );
+  ).populate(USER_POPULATE);
   if (!updatedAppointment) throw createError(404, "Appointment not found");
   sendStatusUpdate(updatedAppointment); // fire-and-forget
   return updatedAppointment;
@@ -95,15 +84,7 @@ const getAppointmentsByStatus = async (req) => {
   if (!status || !VALID_STATUSES.includes(status)) {
     throw createError(400, `Status must be one of: ${VALID_STATUSES.join(", ")}`);
   }
-  const { limit, page } = getPaginationParams(req);
-  const [appointments, total] = await Promise.all([
-    Appointment.find({ status })
-      .sort({ date: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Appointment.countDocuments({ status }),
-  ]);
-  return { data: appointments, total, page, limit };
+  return paginate(Appointment, req, { filter: { status }, sort: { date: -1 } });
 };
 
 const getAppointmentsByDateRange = async (req) => {
@@ -124,16 +105,10 @@ const getAppointmentsByDateRange = async (req) => {
     throw createError(400, "startDate must be before endDate");
   }
 
-  const dateFilter = { date: { $gte: start, $lte: end } };
-  const { limit, page } = getPaginationParams(req);
-  const [appointments, total] = await Promise.all([
-    Appointment.find(dateFilter)
-      .sort({ date: 1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Appointment.countDocuments(dateFilter),
-  ]);
-  return { data: appointments, total, page, limit };
+  return paginate(Appointment, req, {
+    filter: { date: { $gte: start, $lte: end } },
+    sort: { date: 1 },
+  });
 };
 
 const appointmentService = {

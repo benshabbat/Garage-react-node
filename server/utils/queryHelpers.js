@@ -12,6 +12,27 @@ export const pickAllowed = (body, allowedFields) =>
   Object.fromEntries(Object.entries(body).filter(([k]) => allowedFields.includes(k)));
 
 /**
+ * Runs a paginated `find` and a `countDocuments` for the same filter.
+ * @param {import("mongoose").Model} Model
+ * @param {import("express").Request} req - Reads `limit` / `page` from the query string
+ * @param {{ filter?: object, select?: string, populate?: string|object|Array<string|object>, sort?: object }} opts
+ *   `populate` accepts anything `Query#populate` accepts, or an array of those.
+ * @returns {Promise<{ data: Array, total: number, page: number, limit: number }>}
+ */
+export const paginate = async (Model, req, { filter = {}, select, populate, sort } = {}) => {
+  const { limit, page } = getPaginationParams(req);
+  const query = Model.find(filter);
+  if (select) query.select(select);
+  if (populate) [].concat(populate).forEach((p) => query.populate(p));
+  if (sort) query.sort(sort);
+  const [data, total] = await Promise.all([
+    query.skip((page - 1) * limit).limit(limit),
+    Model.countDocuments(filter),
+  ]);
+  return { data, total, page, limit };
+};
+
+/**
  * Validates the populate param, then returns a paginated query result.
  * @param {import("mongoose").Model} Model
  * @param {import("express").Request} req
@@ -27,14 +48,9 @@ export const getPaginatedWithPopulate = async (
   const type = req.query.populate;
   if (!allowedFields.includes(type))
     throw createError(400, `Invalid populate field. Allowed: ${allowedFields.join(", ")}`);
-  const { limit, page } = getPaginationParams(req);
-  const q = Model.find(baseQuery);
-  if (selectFields) q.select(selectFields);
-  if (populateSelect) q.populate(type, populateSelect);
-  else q.populate(type);
-  const [data, total] = await Promise.all([
-    q.skip((page - 1) * limit).limit(limit),
-    Model.countDocuments(baseQuery),
-  ]);
-  return { data, total, page, limit };
+  return paginate(Model, req, {
+    filter: baseQuery,
+    select: selectFields,
+    populate: populateSelect ? { path: type, select: populateSelect } : type,
+  });
 };

@@ -1,6 +1,6 @@
 import Review from "../models/Review.js";
 import User from "../models/User.js";
-import { getPaginationParams, pickAllowed } from "../utils/queryHelpers.js";
+import { paginate, pickAllowed } from "../utils/queryHelpers.js";
 import { createError } from "../utils/error.js";
 
 const ALLOWED_REVIEW_FIELDS = ["description", "stars"];
@@ -18,17 +18,7 @@ const createReview = async (req) => {
   return savedReview;
 };
 
-const getReviews = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [reviews, total] = await Promise.all([
-    Review.find()
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Review.countDocuments(),
-  ]);
-  return { data: reviews, total, page, limit };
-};
+const getReviews = async (req) => paginate(Review, req, { sort: { createdAt: -1 } });
 
 const reviewService = {
   createReview,

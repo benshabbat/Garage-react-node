@@ -1,11 +1,7 @@
 import Service from "../models/Service.js";
 import Car from "../models/Car.js";
 import { createError } from "../utils/error.js";
-import {
-  getPaginationParams,
-  pickAllowed,
-  getPaginatedWithPopulate,
-} from "../utils/queryHelpers.js";
+import { paginate, pickAllowed, getPaginatedWithPopulate } from "../utils/queryHelpers.js";
 
 const ALLOWED_SERVICE_POPULATE_FIELDS = ["car"];
 const ALLOWED_SERVICE_UPDATE_FIELDS = ["title", "description", "price", "paid", "status"];
@@ -62,31 +58,18 @@ const getService = async (req) => {
   return service;
 };
 
-const getServices = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [services, total] = await Promise.all([
-    Service.find()
-      .populate("car")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Service.countDocuments(),
-  ]);
-  return { data: services, total, page, limit };
-};
+const getServices = async (req) => paginate(Service, req, { populate: "car" });
 
 const getServicesByType = async (req) =>
   getPaginatedWithPopulate(Service, req, ALLOWED_SERVICE_POPULATE_FIELDS);
 
 const getServicesByCar = async (req) => {
-  const filter = { car: req.params.car };
-  const { limit, page } = getPaginationParams(req);
-  const [services, total] = await Promise.all([
-    Service.find(filter)
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Service.countDocuments(filter),
-  ]);
-  return { data: services, total, page, limit };
+  const car = await Car.findById(req.params.car).select("owner").lean();
+  if (!car) throw createError(404, "Car not found");
+  if (!req.user.isAdmin && car.owner.toString() !== req.user.id) {
+    throw createError(403, "Not authorized");
+  }
+  return paginate(Service, req, { filter: { car: req.params.car } });
 };
 
 const getServicesByUser = async (req) => {
@@ -96,15 +79,7 @@ const getServicesByUser = async (req) => {
   // Service has no user field — resolve via the user's cars
   const cars = await Car.find({ owner: req.params.user }).select("_id").lean();
   const carIds = cars.map((c) => c._id);
-  const filter = { car: { $in: carIds } };
-  const { limit, page } = getPaginationParams(req);
-  const [services, total] = await Promise.all([
-    Service.find(filter)
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Service.countDocuments(filter),
-  ]);
-  return { data: services, total, page, limit };
+  return paginate(Service, req, { filter: { car: { $in: carIds } } });
 };
 
 const serviceService = {
