@@ -1,4 +1,4 @@
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./signup.css";
 import { useSignupForm } from "./hooks/useSignupForm";
 
@@ -28,8 +28,7 @@ const FIELDS = [
 ];
 
 const Signup = () => {
-  const navigate = useNavigate();
-  const { formData, isLoading, isSuccess, isError, message, handleChange, handleSubmit } =
+  const { formData, isLoading, isSuccess, isError, message, handleChange, handleSubmit, goHome } =
     useSignupForm();
 
   if (isSuccess) {
@@ -40,7 +39,7 @@ const Signup = () => {
           <p className="signup-success-msg">
             Your account has been created successfully. You can now log in.
           </p>
-          <button className="signup-btn" onClick={() => navigate("/")}>
+          <button className="signup-btn" onClick={goHome}>
             Go to Home
           </button>
         </div>

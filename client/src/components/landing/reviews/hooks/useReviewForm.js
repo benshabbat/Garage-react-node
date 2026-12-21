@@ -1,43 +1,66 @@
-import { useState, useEffect, useRef } from "react";
-import { createReview } from "../../../../api/services/reviewApi";
+import { useState } from "react";
+import { reviewApi } from "../../../../api/services/reviewApi";
+import { useReviewsStore } from "../../../../stores/reviewsStore";
+import { useReviewsUIStore } from "../../../../stores/uiStores";
+import { useUserStore } from "../../../../stores/userStore";
+import { extractErrorMessage } from "../../../../utils/handlerUtils";
 
-export const useReviewForm = (handleAddReview, onSubmitSuccess) => {
-  const [stars, setStars] = useState(5);
-  const [formData, setFormData] = useState();
-  const [isSubmitted, setIsSubmitted] = useState(false);
+export const REVIEW_MAX_LENGTH = 80;
+const DEFAULT_STARS = 5;
+
+/**
+ * State and submit logic for the "add review" modal.
+ * The review is posted under the logged-in user's name (the API sets it).
+ */
+export function useReviewForm() {
+  const isOpen = useReviewsUIStore((s) => s.addReviewOpen);
+  const toggle = useReviewsUIStore((s) => s.toggleAddReview);
+  const setShowThanks = useReviewsUIStore((s) => s.setShowThanks);
+  const fetchReviews = useReviewsStore((s) => s.fetchReviews);
+  const username = useUserStore((s) => s.user?.username);
+
+  const [stars, setStars] = useState(DEFAULT_STARS);
+  const [description, setDescription] = useState("");
   const [submitError, setSubmitError] = useState(null);
-  const nameRef = useRef();
-  const descRef = useRef();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const addReview = (e) => {
+  const handleDescriptionChange = (e) => setDescription(e.target.value);
+
+  const addReview = async (e) => {
     e.preventDefault();
-    setSubmitError(null);
-
-    const name = nameRef.current.value.trim();
-    const description = descRef.current.value.trim();
-
-    if (!name) {
-      setSubmitError("Name is required.");
-      return;
-    }
-    if (!description) {
+    const text = description.trim();
+    if (!text) {
       setSubmitError("Description is required.");
       return;
     }
 
-    setFormData({ name, description, stars });
-    setIsSubmitted(true);
-    handleAddReview();
-    onSubmitSuccess?.();
+    setSubmitError(null);
+    setIsSubmitting(true);
+    try {
+      await reviewApi.create({ description: text, stars });
+      toggle();
+      setDescription("");
+      setStars(DEFAULT_STARS);
+      setShowThanks(true);
+      fetchReviews();
+    } catch (err) {
+      setSubmitError(extractErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  useEffect(() => {
-    if (!formData) return;
-    createReview(formData).catch((err) => {
-      setSubmitError(err.response?.data?.message ?? err.message);
-      setIsSubmitted(false);
-    });
-  }, [formData]);
-
-  return { addReview, setStars, nameRef, descRef, isSubmitted, setIsSubmitted, submitError };
-};
+  return {
+    isOpen,
+    close: toggle,
+    username,
+    stars,
+    setStars,
+    description,
+    handleDescriptionChange,
+    remaining: REVIEW_MAX_LENGTH - description.length,
+    addReview,
+    submitError,
+    isSubmitting,
+  };
+}

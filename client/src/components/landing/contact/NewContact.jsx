@@ -24,26 +24,18 @@ export default function NewContact() {
     <div id="contact" className="container-contact">
       <form onSubmit={onSubmit}>
         <h1>Contact Us</h1>
-        <div className="input-group">
-          {FIELD_ROWS[0].map((field) => (
-            <FormInput
-              key={field.name}
-              input={field}
-              handleChange={handleChange}
-              classNameLabel={" "}
-            />
-          ))}
-        </div>
-        <div className="input-group">
-          {FIELD_ROWS[1].map((field) => (
-            <FormInput
-              key={field.name}
-              input={field}
-              handleChange={handleChange}
-              classNameLabel={" "}
-            />
-          ))}
-        </div>
+        {FIELD_ROWS.map((row) => (
+          <div key={row[0].name} className="input-group">
+            {row.map((field) => (
+              <FormInput
+                key={field.name}
+                input={field}
+                handleChange={handleChange}
+                classNameLabel={" "}
+              />
+            ))}
+          </div>
+        ))}
         <label htmlFor="contact-message" className="message-label">
           Message
         </label>

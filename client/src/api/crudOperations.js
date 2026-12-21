@@ -1,4 +1,5 @@
 import axios from "../axiosConfig.js";
+import { LIST_LIMIT, unwrapList } from "./listUtils.js";
 
 /**
  * Generic CRUD operations factory
@@ -7,44 +8,41 @@ import axios from "../axiosConfig.js";
  * @returns {Object} CRUD operation functions
  */
 export const createCrudOperations = (baseUrl) => ({
-  /**
-   * Get all items
-   */
-  getAll: async () => {
-    const response = await axios.get(baseUrl, { params: { limit: 5000 } });
-    const payload = response.data;
-    return Array.isArray(payload) ? payload : payload.data;
+  /** Get all items (as an array) */
+  getAll: async (params = {}) => {
+    const response = await axios.get(baseUrl, { params: { limit: LIST_LIMIT, ...params } });
+    return unwrapList(response.data);
   },
 
-  /**
-   * Get item by ID
-   */
+  /** Get item by ID */
   getById: async (id) => {
     const response = await axios.get(`${baseUrl}/${id}`);
     return response.data;
   },
 
-  /**
-   * Create new item
-   */
+  /** Create new item */
   create: async (data) => {
     const response = await axios.post(baseUrl, data);
     return response.data;
   },
 
-  /**
-   * Update existing item
-   */
+  /** Update existing item */
   update: async (id, data) => {
     const response = await axios.put(`${baseUrl}/${id}`, data);
     return response.data;
   },
 
-  /**
-   * Delete item
-   */
+  /** Delete item */
   delete: async (id) => {
     const response = await axios.delete(`${baseUrl}/${id}`);
     return response.data;
+  },
+
+  /** GET a sub-path that returns a list, e.g. getList("user/123") → GET {baseUrl}/user/123 */
+  getList: async (path, params = {}) => {
+    const response = await axios.get(`${baseUrl}/${path}`, {
+      params: { limit: LIST_LIMIT, ...params },
+    });
+    return unwrapList(response.data);
   },
 });

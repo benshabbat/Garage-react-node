@@ -1,25 +1,23 @@
 import { ModalForm } from "..";
-import { useMessagesUIStore } from "../../stores/uiStores";
-import { useMessageHandlers } from "../../pages/messages/hooks/useMessageHandlers";
+import { useCreateMessageForm } from "../../pages/messages/hooks/useCreateMessageForm";
+
+const MESSAGE_INPUTS = [
+  { name: "title", type: "text" },
+  { name: "description", type: "textarea" },
+];
 
 const CreateMessage = () => {
-  const createMsgOpen = useMessagesUIStore((s) => s.createMsgOpen);
-  const toggleCreateMsg = useMessagesUIStore((s) => s.toggleCreateMsg);
-  const { useCreateMsg } = useMessageHandlers();
-  const { onSubmit, setFormData, options, formData } = useCreateMsg();
+  const { isOpen, toggle, onSubmit, formData, setFormData, options } = useCreateMessageForm();
 
   return (
     <ModalForm
-      isOpen={createMsgOpen}
-      onClose={toggleCreateMsg}
+      isOpen={isOpen}
+      onClose={toggle}
       onSubmit={onSubmit}
       setFormData={setFormData}
       formData={formData}
       title="Create Message"
-      inputs={[
-        { name: "title", type: "text" },
-        { name: "description", type: "textarea" },
-      ]}
+      inputs={MESSAGE_INPUTS}
       options={options}
       nameSelect="to"
     />

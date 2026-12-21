@@ -5,11 +5,7 @@ import Service from "../models/Service.js";
 import bcrypt from "bcryptjs";
 import { templatePhone } from "../utils/templates.js";
 import { createError } from "../utils/error.js";
-import {
-  getPaginationParams,
-  pickAllowed,
-  getPaginatedWithPopulate,
-} from "../utils/queryHelpers.js";
+import { paginate, pickAllowed, getPaginatedWithPopulate } from "../utils/queryHelpers.js";
 
 const ALLOWED_POPULATE_FIELDS = ["cars", "messages"];
 
@@ -93,17 +89,7 @@ const getUser = async (req) => {
   return user;
 };
 
-const getUsers = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [users, total] = await Promise.all([
-    User.find()
-      .select("-password")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    User.countDocuments(),
-  ]);
-  return { data: users, total, page, limit };
-};
+const getUsers = async (req) => paginate(User, req, { select: "-password" });
 
 const getUsersByType = async (req) =>
   getPaginatedWithPopulate(User, req, ALLOWED_POPULATE_FIELDS, { selectFields: "-password" });

@@ -2,12 +2,13 @@ import { getMomentFromUpdatedAt } from "../../../utils/dateUtils";
 import { useMessagesTable } from "./useMessagesTable";
 
 export function useMessagesTableRows() {
-  const { displayMessages, handleSearch, handleMsgAction, toggleCreateMsg, user, handleExport } =
+  const { displayMessages, handleSearch, handleMsgAction, toggleCreateMsg, isAdmin, handleExport } =
     useMessagesTable();
 
+  // The Actions column exists only for admins, in the header and in every row
   const trTh = (
     <tr>
-      <th>Actions</th>
+      {isAdmin && <th>Actions</th>}
       <th>From</th>
       <th>To</th>
       <th>Title</th>
@@ -20,7 +21,7 @@ export function useMessagesTableRows() {
     const { theDate } = getMomentFromUpdatedAt(message.updatedAt);
     return (
       <tr key={message?._id}>
-        {user?.isAdmin && (
+        {isAdmin && (
           <td data-label="Actions">
             <button
               name="deleteMessage"
@@ -36,7 +37,9 @@ export function useMessagesTableRows() {
         <td data-label="To">{message?.to?.username}</td>
         <td data-label="Title">{message?.title}</td>
         <td data-label="Description">{message?.description}</td>
-        <td data-label="Date">{theDate}</td>
+        <td data-label="Date" data-sort={message.updatedAt}>
+          {theDate}
+        </td>
       </tr>
     );
   });

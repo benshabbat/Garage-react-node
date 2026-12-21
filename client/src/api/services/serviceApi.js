@@ -8,10 +8,7 @@ const serviceOps = createCrudOperations(API_URL_SERVICE);
  * Service API operations
  */
 export const serviceApi = {
-  // Get all services
   getAll: serviceOps.getAll,
-
-  // Get service by ID
   getById: serviceOps.getById,
 
   // Create new service for car
@@ -20,17 +17,14 @@ export const serviceApi = {
     return response.data;
   },
 
-  // Update service
   update: serviceOps.update,
-
-  // Delete service
   delete: serviceOps.delete,
 
   // Get services with populated car data
-  getWithCar: async () => {
-    const response = await axios.get(`${API_URL_SERVICE}/populate?populate=car`);
-    return response.data;
-  },
+  getWithCar: () => serviceOps.getList("populate", { populate: "car" }),
+
+  // Get the services of a single car
+  getByCar: (carId) => serviceOps.getList(`car/${carId}`),
 };
 
 // Legacy exports for backwards compatibility

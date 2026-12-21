@@ -1,35 +1,20 @@
-import "./table.css";
 import PropTypes from "prop-types";
+import TableShell from "./TableShell";
 import { useTableWithSort } from "./hooks/useTableWithSort";
 
-const Table = ({ trTh, trTd }) => {
+/**
+ * Table whose columns sort on header click. Each body cell needs a `data-label`
+ * equal to its header text; an optional `data-sort` gives the raw value to sort by.
+ */
+const TableWithSort = ({ trTh, trTd }) => {
   const { sortedData, headers, columnCount } = useTableWithSort(trTh, trTd);
 
-  return (
-    <section className="table__body">
-      <table>
-        <thead>
-          <tr>{headers}</tr>
-        </thead>
-        <tbody>
-          {sortedData && sortedData.length > 0 ? (
-            sortedData
-          ) : (
-            <tr>
-              <td className="no-data-message" colSpan={columnCount}>
-                No Data Right now
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </section>
-  );
+  return <TableShell headerRow={<tr>{headers}</tr>} rows={sortedData} columnCount={columnCount} />;
 };
 
-Table.propTypes = {
+TableWithSort.propTypes = {
   trTh: PropTypes.element.isRequired,
-  trTd: PropTypes.arrayOf(PropTypes.element).isRequired,
+  trTd: PropTypes.arrayOf(PropTypes.element),
 };
 
-export default Table;
+export default TableWithSort;

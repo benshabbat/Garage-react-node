@@ -1,18 +1,18 @@
-import DeleteModal from "./DeleteModal";
-import { useMessagesUIStore } from "../../stores/uiStores";
-import { useMessageHandlers } from "../../pages/messages/hooks/useMessageHandlers";
+import Delete from "./Delete";
+import { useDeleteMessage } from "../../pages/messages/hooks/useDeleteMessage";
 
-const DeleteMessage = () => (
-  <DeleteModal
-    useStore={useMessagesUIStore}
-    selectedKey="selectedMsg"
-    isOpenKey="deleteMsgOpen"
-    toggleKey="toggleDeleteMsg"
-    useHandlers={useMessageHandlers}
-    handlerKey="useDeleteMsg"
-    displayField="title"
-    nameData="deleteMessage"
-  />
-);
+const DeleteMessage = () => {
+  const { message, isOpen, toggle, onDelete } = useDeleteMessage();
+
+  return (
+    <Delete
+      deleteData={message?.title}
+      handle={toggle}
+      nameData="deleteMessage"
+      isOpen={isOpen}
+      handleDelete={onDelete}
+    />
+  );
+};
 
 export default DeleteMessage;

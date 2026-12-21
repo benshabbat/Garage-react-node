@@ -16,45 +16,31 @@ import auditRoute from "./routes/audit.js";
 import errorHandler from "./middleware/errorHandler.js";
 import { logger } from "./middleware/logger.js";
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  message: { message: "Too many requests, please try again later" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+const makeLimiter = (windowMs, max, message) =>
+  rateLimit({
+    windowMs,
+    max,
+    message: { message },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
 
-const publicLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 50,
-  message: { message: "Too many requests, please try again later" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const TOO_MANY = "Too many requests, please try again later";
 
-const agentLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 10,
-  message: { message: "Too many AI requests, please try again later" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-const publicWriteLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 5,
-  message: { message: "Too many submissions, please try again later" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-const signupLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 5,
-  message: { message: "Too many registration attempts, please try again later" },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+const authLimiter = makeLimiter(FIFTEEN_MINUTES, 20, TOO_MANY);
+const publicLimiter = makeLimiter(FIFTEEN_MINUTES, 50, TOO_MANY);
+const agentLimiter = makeLimiter(60 * 1000, 10, "Too many AI requests, please try again later");
+const publicWriteLimiter = makeLimiter(
+  FIFTEEN_MINUTES,
+  5,
+  "Too many submissions, please try again later"
+);
+const signupLimiter = makeLimiter(
+  60 * 60 * 1000,
+  5,
+  "Too many registration attempts, please try again later"
+);
 
 const app = express();
 

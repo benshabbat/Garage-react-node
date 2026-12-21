@@ -4,18 +4,14 @@ import DashboardSection from "./DashboardSection";
 const AppointmentsByStatus = () => {
   const byStatus = useDashboardStore((s) => s.stats?.appointments?.byStatus);
 
-  if (!byStatus || byStatus.length === 0) {
-    return (
-      <DashboardSection title="Appointments by Status">
-        <div className="empty-state">No status data available</div>
-      </DashboardSection>
-    );
-  }
-
   return (
-    <DashboardSection title="Appointments by Status">
+    <DashboardSection
+      title="Appointments by Status"
+      isEmpty={!byStatus?.length}
+      emptyText="No status data available"
+    >
       <div className="status-grid">
-        {byStatus.map((item) => (
+        {byStatus?.map((item) => (
           <div key={item._id} className="status-item">
             <span className="status-label">{item._id || "Not Set"}</span>
             <span className="status-count">{item.count}</span>

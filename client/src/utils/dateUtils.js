@@ -78,24 +78,9 @@ export function getMomentFromUpdatedAt(updatedAt) {
 }
 
 /**
- * Format date to readable string
- * @param {string|Date} date - Date to format
- * @returns {string} Formatted date string
+ * Format a date as e.g. "Dec 20, 2026"
+ * @param {string|Date} date
+ * @returns {string}
  */
-export function formatDate(date) {
-  const d = new Date(date);
-  const day = d.getDate();
-  const month = d.getMonth() + 1;
-  const year = d.getFullYear();
-  return `${day}/${month}/${year}`;
-}
-
-/**
- * Get relative time string (e.g., "2 hours ago")
- * @param {string|Date} date - Date to compare
- * @returns {string} Relative time string
- */
-export function getRelativeTime(date) {
-  const { theTimeAgo } = getMomentFromUpdatedAt(date);
-  return theTimeAgo;
-}
+export const formatShortDate = (date) =>
+  new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

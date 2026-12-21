@@ -1,55 +1,34 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useAdminStore } from "../../../stores/adminStore";
 import { useUsersUIStore } from "../../../stores/uiStores";
 import { useUserAdminHandlers } from "./useUserAdminHandlers";
-import useFilteredData from "../../../hooks/useFilteredData";
-import { userFilterFn } from "../utils/userValidation";
-import { exportToCsv } from "../../../utils/exportCsv";
+import { useTableData } from "../../../hooks/useTableData";
+import { userFilterFn, userToCsvRow } from "../utils/userValidation";
 
 export function useUsersTableData() {
   const users = useAdminStore((s) => s.users);
   const getUsers = useAdminStore((s) => s.getUsers);
-  const { manageUserOpen, editUserOpen, deleteUserOpen, createUserOpen, toggleCreateUser } =
-    useUsersUIStore();
+  const toggleCreateUser = useUsersUIStore((s) => s.toggleCreateUser);
+  const { handleUser } = useUserAdminHandlers();
 
   const {
     displayData: displayUsers,
     handleSearch,
-    setFilteredData: setFilteredUsers,
-    handleSort,
-  } = useFilteredData(users, userFilterFn);
-
-  const { handleUser } = useUserAdminHandlers(setFilteredUsers);
+    toggleSort,
+    sortConfig,
+    handleExport,
+  } = useTableData(users, userFilterFn, { toCsvRow: userToCsvRow, csvName: "users" });
 
   useEffect(() => {
     getUsers();
-  }, [manageUserOpen, editUserOpen, deleteUserOpen, createUserOpen, getUsers]);
-
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
-
-  const handleSortHeader = (key) => {
-    let direction = "asc";
-    if (sortConfig.key === key && sortConfig.direction === "asc") {
-      direction = "desc";
-    }
-    setSortConfig({ key, direction });
-    handleSort(key, direction);
-  };
-
-  const handleExport = () => {
-    const rows = displayUsers?.map((u) => ({
-      username: u.username,
-      email: u.email,
-      phone: u.phone,
-    }));
-    exportToCsv(rows, "users");
-  };
+  }, [getUsers]);
 
   return {
     displayUsers,
     handleSearch,
     handleUser,
-    handleSortHeader,
+    handleSortHeader: toggleSort,
+    sortConfig,
     toggleCreateUser,
     handleExport,
   };

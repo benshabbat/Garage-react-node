@@ -1,59 +1,31 @@
 import { useDashboardStore } from "../../stores/dashboardStore";
 import { truncate } from "../../utils/formatters";
-import DashboardSection from "./DashboardSection";
+import { formatShortDate } from "../../utils/dateUtils";
+import DashboardTable from "./DashboardTable";
+
+const COLUMNS = [
+  { header: "Client Name", className: "client-name", render: (a) => a.clientName || "Unknown" },
+  { header: "Email", className: "email-cell", render: (a) => a.email || "N/A" },
+  { header: "Phone", className: "phone-cell", render: (a) => a.phone || "N/A" },
+  { header: "Date", render: (a) => formatShortDate(a.date) },
+  { header: "Time", className: "time-cell", render: (a) => a.time },
+  { header: "Notes", className: "notes-cell", render: (a) => truncate(a.notes, 40) || "None" },
+  {
+    header: "Status",
+    render: (a) => <span className={`status-badge ${a.status}`}>{a.status || "pending"}</span>,
+  },
+];
 
 const RecentAppointments = () => {
   const appointments = useDashboardStore((s) => s.stats?.appointments?.recent);
 
-  if (!appointments || appointments.length === 0) {
-    return (
-      <DashboardSection title="Recent Appointments">
-        <div className="empty-state">No appointments to display</div>
-      </DashboardSection>
-    );
-  }
-
   return (
-    <DashboardSection title="Recent Appointments">
-      <div className="table-container">
-        <table className="dashboard-table">
-          <thead>
-            <tr>
-              <th>Client Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Date</th>
-              <th>Time</th>
-              <th>Notes</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {appointments.map((appointment) => (
-              <tr key={appointment._id}>
-                <td className="client-name">{appointment.clientName || "Unknown"}</td>
-                <td className="email-cell">{appointment.email || "N/A"}</td>
-                <td className="phone-cell">{appointment.phone || "N/A"}</td>
-                <td>
-                  {new Date(appointment.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </td>
-                <td className="time-cell">{appointment.time}</td>
-                <td className="notes-cell">{truncate(appointment.notes, 40) || "None"}</td>
-                <td>
-                  <span className={`status-badge ${appointment.status}`}>
-                    {appointment.status || "pending"}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </DashboardSection>
+    <DashboardTable
+      title="Recent Appointments"
+      rows={appointments}
+      columns={COLUMNS}
+      emptyText="No appointments to display"
+    />
   );
 };
 

@@ -8,10 +8,7 @@ const carOps = createCrudOperations(API_URL_CAR);
  * Car API operations
  */
 export const carApi = {
-  // Get all cars
   getAll: carOps.getAll,
-
-  // Get car by ID
   getById: carOps.getById,
 
   // Create new car for user
@@ -20,20 +17,16 @@ export const carApi = {
     return response.data;
   },
 
-  // Update car
   update: carOps.update,
 
-  // Delete car (requires car ID and user ID)
+  // Delete car (requires car ID and owner ID)
   delete: async (carId, userId) => {
     const response = await axios.delete(`${API_URL_CAR}/${carId}/${userId}`);
     return response.data;
   },
 
   // Get cars with populated owner data
-  getWithOwner: async () => {
-    const response = await axios.get(`${API_URL_CAR}/populate?populate=owner`);
-    return response.data;
-  },
+  getWithOwner: () => carOps.getList("populate", { populate: "owner" }),
 };
 
 // Legacy exports for backwards compatibility

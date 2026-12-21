@@ -39,6 +39,9 @@ export const messageApi = {
 
   // Delete message
   delete: messageOps.delete,
+
+  // Messages sent to or from a user
+  getByUser: (userId) => messageOps.getList(`user/${userId}`),
 };
 
 // Legacy exports for backwards compatibility

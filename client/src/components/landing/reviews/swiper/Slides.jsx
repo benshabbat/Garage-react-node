@@ -1,6 +1,6 @@
-import { useReviewsState as useReviewsContext } from "../hooks/useReviewsState";
+import { useReviewsCarousel } from "../hooks/useReviewsCarousel";
 
 export default function Slides({ children }) {
-  const { getVisibleCards } = useReviewsContext();
+  const { getVisibleCards } = useReviewsCarousel();
   return <div className="swiper-slides">{getVisibleCards(children)}</div>;
 }

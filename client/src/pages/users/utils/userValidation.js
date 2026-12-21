@@ -1,24 +1,38 @@
-import { validCar, validPhone, validPass, validEmail } from "../../../validation/valid";
+import { validCar, validPhone, validPass, validEmail, inputType } from "../../../validation/valid";
 import { formatPhone } from "../../../utils/formatters";
 
-/**
- * Check if user has valid username (email, phone, password)
- * @param {Object} formData - User form data
- * @returns {boolean} - True if valid
- */
-export const isValidUserName = (formData) => {
-  return (
-    validPhone(formData?.phone) && validPass(formData?.password) && validEmail(formData?.email)
-  );
-};
+export const VALIDATION_ERROR = "Please fix the validation errors before submitting.";
+
+/** Fields the edit-user form sends to the API. */
+export const USER_EDIT_FIELDS = ["username", "email", "phone"];
 
 /**
- * Check if car number plate is valid
- * @param {string} numberPlate - Car number plate
+ * Check that the user's email and phone are valid (and the password, unless editing)
+ * @param {Object} formData - User form data
+ * @param {{ requirePassword?: boolean }} [options]
  * @returns {boolean} - True if valid
  */
-export const isValidCar = (numberPlate) => {
-  return validCar(numberPlate);
+export const isValidUserName = (formData, { requirePassword = true } = {}) =>
+  validPhone(formData?.phone) &&
+  validEmail(formData?.email) &&
+  (!requirePassword || validPass(formData?.password));
+
+/**
+ * Throws when the form has invalid fields or values already used by another user.
+ * @param {Object} formData
+ * @param {{ isExistEmail: boolean, isExistPhone: boolean, isExistUser: boolean }} duplicates
+ * @param {{ requirePassword?: boolean }} [options]
+ */
+export const assertValidUserForm = (formData, duplicates, options) => {
+  const { isExistEmail, isExistPhone, isExistUser } = duplicates;
+  if (isExistEmail || isExistPhone || isExistUser || !isValidUserName(formData, options)) {
+    throw new Error(VALIDATION_ERROR);
+  }
+};
+
+/** Throws when the car number plate is invalid. */
+export const assertValidCar = (numberPlate) => {
+  if (!validCar(numberPlate)) throw new Error(inputType({ name: "numberPlate" }).errorMessage);
 };
 
 /**
@@ -37,52 +51,45 @@ const checkDuplicate = (users, field, value, excludeUserId = null, transform = (
 };
 
 /**
- * Check for duplicate email in users list
+ * Which of the form's unique fields are already used by another user.
+ * @returns {{ isExistEmail: boolean, isExistPhone: boolean, isExistUser: boolean }}
  */
-export const checkDuplicateEmail = (users, email, excludeUserId = null) =>
-  checkDuplicate(users, "email", email, excludeUserId);
-
-/**
- * Check for duplicate phone in users list
- */
-export const checkDuplicatePhone = (users, phone, excludeUserId = null) =>
-  checkDuplicate(users, "phone", phone, excludeUserId, formatPhone);
-
-/**
- * Check for duplicate username in users list
- */
-export const checkDuplicateUsername = (users, username, excludeUserId = null) =>
-  checkDuplicate(users, "username", username, excludeUserId);
+export const findDuplicates = (users, formData, excludeUserId = null) => ({
+  isExistEmail: checkDuplicate(users, "email", formData?.email, excludeUserId),
+  isExistPhone: checkDuplicate(users, "phone", formData?.phone, excludeUserId, formatPhone),
+  isExistUser: checkDuplicate(users, "username", formData?.username, excludeUserId),
+});
 
 /**
  * Build the standard user form inputs array.
  * @param {{ isExistEmail: boolean, isExistPhone: boolean, isExistUser: boolean }} validation
  * @param {Object|null} [formData] - When provided, prefills value on each field (edit mode)
+ * @param {{ withPassword?: boolean }} [options]
  * @returns {Array} inputs array for ModalForm
  */
-export const buildUserFormInputs = (validation, formData = null) => [
+export const buildUserFormInputs = (validation, formData = null, { withPassword = true } = {}) => [
   {
     name: "username",
     type: "text",
     errorExist: "Username is exist",
     isExist: validation.isExistUser,
-    ...(formData && { value: formData.username }),
+    ...(formData && { value: formData.username ?? "" }),
   },
   {
     name: "email",
     type: "email",
     errorExist: "Email is exist",
     isExist: validation.isExistEmail,
-    ...(formData && { value: formData.email }),
+    ...(formData && { value: formData.email ?? "" }),
   },
   {
     name: "phone",
     type: "tel",
     errorExist: "Phone is exist",
     isExist: validation.isExistPhone,
-    ...(formData && { value: formData.phone }),
+    ...(formData && { value: formData.phone ?? "" }),
   },
-  { name: "password", type: "password", min: 8, ...(formData && { value: formData.password }) },
+  ...(withPassword ? [{ name: "password", type: "password", min: 8 }] : []),
 ];
 
 /**
@@ -93,3 +100,13 @@ export const buildUserFormInputs = (validation, formData = null) => [
  */
 export const userFilterFn = (item, value) =>
   item.username?.includes(value) || item.email?.includes(value) || item.phone?.includes(value);
+
+/** Columns of the users table (sortable by key). */
+export const USER_TABLE_COLUMNS = [
+  { key: "username", label: "User Name" },
+  { key: "email", label: "Email" },
+  { key: "phone", label: "Phone Number" },
+];
+
+/** Row shape for the users CSV export. */
+export const userToCsvRow = (u) => ({ username: u.username, email: u.email, phone: u.phone });

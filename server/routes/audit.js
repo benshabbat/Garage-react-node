@@ -4,7 +4,6 @@ import { verifyAdmin } from "../utils/verifyToken.js";
 
 const router = express.Router();
 
-router.use(verifyAdmin);
-router.get("/", getAuditLogs);
+router.get("/", verifyAdmin, getAuditLogs);
 
 export default router;

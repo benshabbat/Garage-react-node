@@ -1,11 +1,7 @@
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 import { createError } from "../utils/error.js";
-import {
-  getPaginationParams,
-  pickAllowed,
-  getPaginatedWithPopulate,
-} from "../utils/queryHelpers.js";
+import { paginate, pickAllowed, getPaginatedWithPopulate } from "../utils/queryHelpers.js";
 
 const ALLOWED_MESSAGE_POPULATE_FIELDS = ["from", "to"];
 const ALLOWED_MESSAGE_FIELDS = ["title", "description"];
@@ -77,30 +73,16 @@ const getMessage = async (req) => {
   return message;
 };
 
-const getMessageByUser = async (req) => {
-  const filter = { $or: [{ to: req.params.id }, { from: req.params.id }] };
-  const { limit, page } = getPaginationParams(req);
-  const [messages, total] = await Promise.all([
-    Message.find(filter)
-      .populate("to", "-password")
-      .populate("from", "-password")
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Message.countDocuments(filter),
-  ]);
-  return { data: messages, total, page, limit };
-};
+const getMessageByUser = async (req) =>
+  paginate(Message, req, {
+    filter: { $or: [{ to: req.params.id }, { from: req.params.id }] },
+    populate: [
+      { path: "to", select: "-password" },
+      { path: "from", select: "-password" },
+    ],
+  });
 
-const getMessages = async (req) => {
-  const { limit, page } = getPaginationParams(req);
-  const [messages, total] = await Promise.all([
-    Message.find()
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Message.countDocuments(),
-  ]);
-  return { data: messages, total, page, limit };
-};
+const getMessages = async (req) => paginate(Message, req);
 
 const getMessagesByType = async (req) =>
   getPaginatedWithPopulate(Message, req, ALLOWED_MESSAGE_POPULATE_FIELDS, {

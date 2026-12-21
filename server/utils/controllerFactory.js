@@ -23,29 +23,3 @@ export const createHandler = (serviceMethod, statusCode = 200, successMessage = 
     }
   };
 };
-
-/**
- * Creates a handler with a custom response check (e.g., 404 if not found)
- *
- * @param {Function} serviceMethod - The service method to call
- * @param {Function} checkResponse - Function to validate the response
- * @param {number} statusCode - HTTP status code to return on success
- * @returns {Function} Express middleware function
- */
-export const createHandlerWithCheck = (serviceMethod, checkResponse, statusCode = 200) => {
-  return async (req, res, next) => {
-    try {
-      const result = await serviceMethod(req);
-
-      // Run custom check on the result
-      const checkError = checkResponse(result);
-      if (checkError) {
-        return res.status(checkError.status).json({ message: checkError.message });
-      }
-
-      res.status(statusCode).json(result);
-    } catch (err) {
-      next(err);
-    }
-  };
-};

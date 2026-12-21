@@ -1,24 +1,26 @@
 import { Link } from "react-router-dom";
-import { useHeaderHandlers } from "../header/hooks/useHeaderHandlers";
+import { useHeaderNav } from "../header/hooks/useHeaderNav";
+
+const SECTION_LINKS = [
+  { href: "#about", label: "About" },
+  { href: "#contact", label: "Contact" },
+  { href: "#reviews", label: "Reviews" },
+];
 
 const NavLanding = () => {
-  const { handleOutsideClick, handleLogin } = useHeaderHandlers();
+  const { closeNav, openLogin } = useHeaderNav();
 
   return (
     <>
-      <a href="#about" onClick={handleOutsideClick}>
-        About
-      </a>
-      <a href="#contact" onClick={handleOutsideClick}>
-        Contact
-      </a>
-      <a href="#reviews" onClick={handleOutsideClick}>
-        Reviews
-      </a>
-      <Link to="/signup" onClick={handleOutsideClick} className="nav-signup-link">
+      {SECTION_LINKS.map(({ href, label }) => (
+        <a key={href} href={href} onClick={closeNav}>
+          {label}
+        </a>
+      ))}
+      <Link to="/signup" onClick={closeNav} className="nav-signup-link">
         Sign Up
       </Link>
-      <button onClick={handleLogin}>Login</button>
+      <button onClick={openLogin}>Login</button>
     </>
   );
 };
